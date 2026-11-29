@@ -102,6 +102,61 @@ function createSmtpTransporter(overridePort, overrideSecure) {
   })
 }
 
+async function sendViaBrevo(toEmail, otp) {
+  const apiKey = process.env.BREVO_API_KEY
+  if (!apiKey) return false
+
+  const senderEmail = process.env.SMTP_USER || 'riyanshi.verma.5356@gmail.com'
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      'accept': 'application/json',
+      'content-type': 'application/json',
+      'api-key': apiKey,
+    },
+    body: JSON.stringify({
+      sender: { name: 'AirIQ CleanAir', email: senderEmail },
+      to: [{ email: toEmail }],
+      subject: `${otp} is your AirIQ password reset code`,
+      htmlContent: `
+        <div style="font-family:Inter,Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;background:#f8fafc;border-radius:16px;border:1px solid #e2e8f0;">
+          <div style="font-size:12px;font-weight:700;color:#0891b2;text-transform:uppercase;letter-spacing:0.08em;">AirIQ CleanAir Security</div>
+          <h2 style="margin:8px 0 12px;color:#0f172a;font-size:20px;">Password Reset Verification Code</h2>
+          <p style="color:#475569;font-size:14px;line-height:1.5;">Use this 6-digit one-time passcode to reset your AirIQ password:</p>
+          <div style="margin:20px 0;padding:16px;background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;text-align:center;font-size:28px;font-weight:800;letter-spacing:6px;color:#0f172a;">
+            ${otp}
+          </div>
+          <p style="color:#64748b;font-size:12px;line-height:1.5;">This code expires in <strong>10 minutes</strong>.</p>
+        </div>
+      `,
+    }),
+  })
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '')
+    throw new Error(`Brevo API error (${res.status}): ${errText}`)
+  }
+  return true
+}
+
+async function sendViaWebhook(toEmail, otp) {
+  const webhookUrl = process.env.SMTP_WEBHOOK_URL
+  if (!webhookUrl) return false
+
+  const res = await fetch(webhookUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      to: toEmail,
+      subject: `${otp} is your AirIQ password reset code`,
+      otp,
+    }),
+  })
+  if (!res.ok) {
+    throw new Error(`Email webhook failed (${res.status})`)
+  }
+  return true
+}
+
 async function handleSendOtp(req, res) {
   try {
     const body = await readJsonBody(req)
@@ -116,13 +171,6 @@ async function handleSendOtp(req, res) {
       return sendJson(res, 429, { error: `Please wait ${waitSec}s before requesting another OTP.` })
     }
 
-    const transporter = createSmtpTransporter()
-    if (!transporter) {
-      return sendJson(res, 503, {
-        error: 'SMTP email service is not configured on the server yet (missing SMTP_USER / SMTP_PASS).',
-      })
-    }
-
     const otp = String(crypto.randomInt(100000, 1000000))
     otpStore.set(email, {
       otpHash: hashOtp(email, otp),
@@ -130,6 +178,22 @@ async function handleSendOtp(req, res) {
       sentAt: Date.now(),
       attempts: 0,
     })
+
+    // 1. Prefer HTTPS email APIs (works on Render Free tier where SMTP ports 465/587 are blocked)
+    if (await sendViaBrevo(email, otp)) {
+      return sendJson(res, 200, { ok: true, message: '6-digit OTP sent to your email.' })
+    }
+    if (await sendViaWebhook(email, otp)) {
+      return sendJson(res, 200, { ok: true, message: '6-digit OTP sent to your email.' })
+    }
+
+    // 2. Fallback to direct SMTP (works locally and on paid hosts)
+    const transporter = createSmtpTransporter()
+    if (!transporter) {
+      return sendJson(res, 503, {
+        error: 'Email service is not configured (set BREVO_API_KEY, SMTP_WEBHOOK_URL, or SMTP_USER/SMTP_PASS).',
+      })
+    }
 
     const fromAddress = process.env.SMTP_FROM || `AirIQ <${process.env.SMTP_USER}>`
     const mailOptions = {
