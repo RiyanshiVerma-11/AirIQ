@@ -16,6 +16,7 @@ interface StoredUser {
   name: string
   email: string
   passwordHash: string
+  salt?: string
   createdAt: string
 }
 
@@ -28,9 +29,38 @@ interface AuthSession {
 
 // ── Helpers ──────────────────────────────────────────────────
 
-/** Simple deterministic hash (non-cryptographic, MVP only). */
-async function hashPassword(password: string): Promise<string> {
+function generateRandomHex(byteLength: number): string {
+  const bytes = new Uint8Array(byteLength)
+  crypto.getRandomValues(bytes)
+  return Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+}
+
+/** Derives a salted PBKDF2-HMAC-SHA256 digest when salt is provided, or legacy SHA-256 otherwise. */
+async function hashPassword(password: string, saltHex?: string): Promise<string> {
   const encoder = new TextEncoder()
+  if (saltHex) {
+    const keyMaterial = await crypto.subtle.importKey(
+      'raw',
+      encoder.encode(password),
+      'PBKDF2',
+      false,
+      ['deriveBits']
+    )
+    const saltBytes = new Uint8Array(
+      saltHex.match(/.{1,2}/g)?.map((byte) => parseInt(byte, 16)) || []
+    )
+    const derivedBits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', salt: saltBytes, iterations: 100000, hash: 'SHA-256' },
+      keyMaterial,
+      256
+    )
+    return Array.from(new Uint8Array(derivedBits))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('')
+  }
+
   const data = encoder.encode(password + 'airiq_salt_2024')
   const hashBuffer = await crypto.subtle.digest('SHA-256', data)
   return Array.from(new Uint8Array(hashBuffer))
@@ -39,11 +69,11 @@ async function hashPassword(password: string): Promise<string> {
 }
 
 function generateId(): string {
-  return `user_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
+  return `user_${Date.now()}_${generateRandomHex(6)}`
 }
 
 function generateToken(): string {
-  return `sess_${Date.now()}_${Math.random().toString(36).slice(2, 16)}`
+  return `sess_${Date.now()}_${generateRandomHex(16)}`
 }
 
 function getUsers(): StoredUser[] {
@@ -96,12 +126,14 @@ export async function signUp(
     throw new Error('Password must be at least 6 characters long.')
   }
 
-  const hash = await hashPassword(password)
+  const salt = generateRandomHex(16)
+  const hash = await hashPassword(password, salt)
   const newUser: StoredUser = {
     id: generateId(),
     name: name.trim(),
     email: normalizedEmail,
     passwordHash: hash,
+    salt,
     createdAt: new Date().toISOString(),
   }
 
@@ -129,12 +161,14 @@ export async function signIn(
 
   // Auto-provision the built-in demo account on fresh browsers / live deployments
   if (!user && normalizedEmail === 'demo.family@airiq.org' && password === 'cleanair2024') {
-    const hash = await hashPassword(password)
+    const salt = generateRandomHex(16)
+    const hash = await hashPassword(password, salt)
     const demoUser: StoredUser = {
       id: 'user_demo_family',
       name: 'Demo Family',
       email: 'demo.family@airiq.org',
       passwordHash: hash,
+      salt,
       createdAt: new Date().toISOString(),
     }
     users.push(demoUser)
@@ -146,7 +180,7 @@ export async function signIn(
     throw new Error('No account found with this email. Create a new account?')
   }
 
-  const hash = await hashPassword(password)
+  const hash = await hashPassword(password, user.salt)
   if (hash !== user.passwordHash) {
     throw new Error('Incorrect password. Please try again.')
   }
@@ -282,17 +316,20 @@ export async function resetPasswordWithOtp(
   }
 
   const users = getUsers()
-  const hash = await hashPassword(newPassword)
+  const salt = generateRandomHex(16)
+  const hash = await hashPassword(newPassword, salt)
   let user = users.find((u) => u.email === normalizedEmail)
 
   if (user) {
     user.passwordHash = hash
+    user.salt = salt
   } else {
     user = {
       id: generateId(),
       name: normalizedEmail.split('@')[0] || 'AirIQ User',
       email: normalizedEmail,
       passwordHash: hash,
+      salt,
       createdAt: new Date().toISOString(),
     }
     users.push(user)

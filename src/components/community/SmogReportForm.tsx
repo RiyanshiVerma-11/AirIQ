@@ -55,8 +55,9 @@ export const SmogReportForm: React.FC<SmogReportFormProps> = ({ onSubmit, onCanc
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className="text-slate-700 font-semibold block mb-1">Your Name / Title:</label>
+          <label htmlFor="report-name" className="text-slate-700 font-semibold block mb-1">Your Name / Title:</label>
           <input
+            id="report-name"
             type="text"
             value={reporterName}
             onChange={(e) => setReporterName(e.target.value)}
@@ -67,7 +68,7 @@ export const SmogReportForm: React.FC<SmogReportFormProps> = ({ onSubmit, onCanc
 
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label className="text-slate-700 font-semibold">Neighborhood / Street:</label>
+            <label htmlFor="report-neighborhood" className="text-slate-700 font-semibold">Neighborhood / Street:</label>
             <button
               type="button"
               onClick={handleGeoTag}
@@ -79,6 +80,7 @@ export const SmogReportForm: React.FC<SmogReportFormProps> = ({ onSubmit, onCanc
             </button>
           </div>
           <input
+            id="report-neighborhood"
             type="text"
             required
             value={neighborhood}
@@ -94,8 +96,9 @@ export const SmogReportForm: React.FC<SmogReportFormProps> = ({ onSubmit, onCanc
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className="text-slate-700 font-semibold block mb-1">Violation Category:</label>
+          <label htmlFor="report-category" className="text-slate-700 font-semibold block mb-1">Violation Category:</label>
           <select
+            id="report-category"
             aria-label="Violation Category"
             value={category}
             onChange={(e) => setCategory(e.target.value as CommunityReport['category'])}
@@ -109,8 +112,9 @@ export const SmogReportForm: React.FC<SmogReportFormProps> = ({ onSubmit, onCanc
         </div>
 
         <div>
-          <label className="text-slate-700 font-semibold block mb-1">Severity Level:</label>
+          <label htmlFor="report-severity" className="text-slate-700 font-semibold block mb-1">Severity Level:</label>
           <select
+            id="report-severity"
             aria-label="Severity Level"
             value={severity}
             onChange={(e) => setSeverity(e.target.value as CommunityReport['severity'])}
@@ -124,8 +128,9 @@ export const SmogReportForm: React.FC<SmogReportFormProps> = ({ onSubmit, onCanc
       </div>
 
       <div>
-        <label className="text-slate-700 font-semibold block mb-1">Description & Details:</label>
+        <label htmlFor="report-description" className="text-slate-700 font-semibold block mb-1">Description & Details:</label>
         <textarea
+          id="report-description"
           required
           rows={2}
           value={description}

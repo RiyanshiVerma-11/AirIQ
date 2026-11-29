@@ -1,4 +1,4 @@
-import React, { useState, useEffect, Suspense, lazy } from 'react'
+import { useState, useEffect, Suspense, lazy } from 'react'
 import { Sparkles, ShieldAlert, Loader2 } from 'lucide-react'
 import { useAirQuality } from './hooks/useAirQuality'
 import { useHouseholdProfile } from './hooks/useHouseholdProfile'

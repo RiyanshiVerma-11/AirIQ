@@ -84,13 +84,14 @@ export const SignUpForm: React.FC<SignUpFormProps> = ({
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Full Name Field with Example */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-700 flex items-center justify-between">
+            <label htmlFor="signup-name" className="text-xs font-semibold text-slate-700 flex items-center justify-between">
               <span>Full Name</span>
               <span className="text-[10px] text-slate-400 font-normal">Example: Priya Sharma</span>
             </label>
             <div className="relative">
               <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
               <input
+                id="signup-name"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -103,13 +104,14 @@ export const SignUpForm: React.FC<SignUpFormProps> = ({
 
           {/* Email Address with Example */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-700 flex items-center justify-between">
+            <label htmlFor="signup-email" className="text-xs font-semibold text-slate-700 flex items-center justify-between">
               <span>Email Address</span>
               <span className="text-[10px] text-slate-400 font-normal">Example: priya.cleanair@gmail.com</span>
             </label>
             <div className="relative">
               <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
               <input
+                id="signup-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -121,13 +123,14 @@ export const SignUpForm: React.FC<SignUpFormProps> = ({
 
           {/* Password with Example Helper */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-700 flex items-center justify-between">
+            <label htmlFor="signup-password" className="text-xs font-semibold text-slate-700 flex items-center justify-between">
               <span>Password</span>
               <span className="text-[10px] text-slate-400 font-normal">Min 6 characters</span>
             </label>
             <div className="relative">
               <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
               <input
+                id="signup-password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

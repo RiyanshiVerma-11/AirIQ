@@ -26,7 +26,7 @@ async function fetchGeminiGeneratedRoutine(
   apiKey: string
 ): Promise<DailySmogRoutine | null> {
   const model = getStoredGeminiModel()
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
 
   const prompt = `You are Aura, an expert urban air quality engineer and pediatric pulmonology specialist.
 Generate a tailored 24-hour winter smog protection and low-emission schedule for a family living in ${aqData.location.name}, ${aqData.location.country}.
@@ -70,7 +70,10 @@ Output only raw JSON with NO markdown code fences.`
 
   const res = await fetch(endpoint, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': apiKey,
+    },
     body: JSON.stringify({
       contents: [{ parts: [{ text: prompt }] }],
       generationConfig: {

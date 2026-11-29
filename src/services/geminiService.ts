@@ -1,4 +1,4 @@
-import { AirQualityData, HouseholdProfile } from '../types'
+import type { AirQualityData, HouseholdProfile } from '../types'
 
 const GEMINI_STORAGE_KEY = 'airiq_gemini_api_key'
 const GEMINI_MODEL_KEY = 'airiq_gemini_model'
@@ -131,7 +131,7 @@ async function callGeminiLiveAPI(
   model: string,
   context: ChatContext
 ): Promise<string> {
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
 
   const personaMeta = AURA_PERSONAS.find((p) => p.id === context.persona) || AURA_PERSONAS[0]
 
@@ -168,7 +168,10 @@ Response Guidelines:
 
   const response = await fetch(endpoint, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': apiKey,
+    },
     body: JSON.stringify({
       contents,
       generationConfig: {
@@ -337,10 +340,13 @@ Here are 3 high-impact steps tailored for ${hasKids ? 'families with young child
 
 export async function testGeminiAPIKey(apiKey: string): Promise<{ success: boolean; message: string }> {
   try {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`
+    const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent'
     const response = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
       body: JSON.stringify({
         contents: [{ parts: [{ text: 'Hello, respond with: "AirIQ Live Connected"' }] }],
         generationConfig: { maxOutputTokens: 20 },

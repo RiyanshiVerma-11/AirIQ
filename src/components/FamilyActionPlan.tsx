@@ -75,10 +75,11 @@ export const FamilyActionPlan: React.FC<FamilyActionPlanProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700">
+            <label htmlFor="action-plan-alarm-select" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700">
               <BellRing className="w-3.5 h-3.5 text-amber-600" />
               <span>Alarm:</span>
               <select
+                id="action-plan-alarm-select"
                 value={alarmMinutes}
                 onChange={(e) => setAlarmMinutes(Number(e.target.value))}
                 className="bg-transparent font-bold text-slate-900 focus:outline-none cursor-pointer"

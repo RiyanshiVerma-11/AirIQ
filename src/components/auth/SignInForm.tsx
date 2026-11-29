@@ -174,13 +174,14 @@ export const SignInForm: React.FC<SignInFormProps> = ({
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Email Field with Example */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 flex items-center justify-between">
+              <label htmlFor="signin-email" className="text-xs font-semibold text-slate-700 flex items-center justify-between">
                 <span>Email Address</span>
                 <span className="text-[10px] text-slate-400 font-normal">Example: priya@example.com</span>
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
                 <input
+                  id="signin-email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -193,7 +194,7 @@ export const SignInForm: React.FC<SignInFormProps> = ({
 
             {/* Password Field */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 flex items-center justify-between">
+              <label htmlFor="signin-password" className="text-xs font-semibold text-slate-700 flex items-center justify-between">
                 <span>Password</span>
                 <button
                   type="button"
@@ -210,6 +211,7 @@ export const SignInForm: React.FC<SignInFormProps> = ({
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
                 <input
+                  id="signin-password"
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -261,10 +263,11 @@ export const SignInForm: React.FC<SignInFormProps> = ({
         {mode === 'forgot_email' && (
           <form onSubmit={handleSendOtp} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700">Your Account Email</label>
+              <label htmlFor="otp-email" className="text-xs font-semibold text-slate-700">Your Account Email</label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
                 <input
+                  id="otp-email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -295,7 +298,7 @@ export const SignInForm: React.FC<SignInFormProps> = ({
         {mode === 'forgot_otp' && (
           <form onSubmit={handleResetAndSignIn} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 flex items-center justify-between">
+              <label htmlFor="otp-code" className="text-xs font-semibold text-slate-700 flex items-center justify-between">
                 <span>6-Digit OTP Code</span>
                 <button
                   type="button"
@@ -306,6 +309,7 @@ export const SignInForm: React.FC<SignInFormProps> = ({
                 </button>
               </label>
               <input
+                id="otp-code"
                 type="text"
                 inputMode="numeric"
                 maxLength={6}
@@ -318,10 +322,11 @@ export const SignInForm: React.FC<SignInFormProps> = ({
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700">New Password (min 6 chars)</label>
+              <label htmlFor="otp-new-password" className="text-xs font-semibold text-slate-700">New Password (min 6 chars)</label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
                 <input
+                  id="otp-new-password"
                   type="password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}

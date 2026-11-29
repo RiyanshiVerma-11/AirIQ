@@ -51,8 +51,9 @@ export const CustomHabitCalculator: React.FC = () => {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
         <div>
-          <label className="font-semibold text-slate-700 block mb-1">Your Vehicle Engine:</label>
+          <label htmlFor="swap-vehicle-select" className="font-semibold text-slate-700 block mb-1">Your Vehicle Engine:</label>
           <select
+            id="swap-vehicle-select"
             aria-label="Vehicle Engine"
             value={vehicleType}
             onChange={(e) => setVehicleType(e.target.value as VehicleEngineType)}
@@ -66,10 +67,11 @@ export const CustomHabitCalculator: React.FC = () => {
         </div>
 
         <div>
-          <label className="font-semibold text-slate-700 block mb-1">
+          <label htmlFor="swap-commute-distance" className="font-semibold text-slate-700 block mb-1">
             One-Way Commute: <strong className="text-cyan-700">{commuteDistanceKm} km</strong>
           </label>
           <input
+            id="swap-commute-distance"
             type="range"
             min="2"
             max="80"
@@ -80,10 +82,11 @@ export const CustomHabitCalculator: React.FC = () => {
         </div>
 
         <div>
-          <label className="font-semibold text-slate-700 block mb-1">
+          <label htmlFor="swap-days-week" className="font-semibold text-slate-700 block mb-1">
             Days Commuted / Week: <strong className="text-cyan-700">{daysPerWeek} days</strong>
           </label>
           <input
+            id="swap-days-week"
             type="range"
             min="1"
             max="7"

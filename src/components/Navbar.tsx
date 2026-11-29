@@ -47,7 +47,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [isDetectingGps, setIsDetectingGps] = useState(false)
   const [gpsError, setGpsError] = useState<string | null>(null)
 
-  const dropdownRef = useRef<HTMLDivElement>(null)
+  const desktopDropdownRef = useRef<HTMLDivElement>(null)
+  const mobileDropdownRef = useRef<HTMLDivElement>(null)
 
   const badgeStyle = airQualityData
     ? getCategoryBadgeColor(airQualityData.category)
@@ -56,7 +57,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   // Handle outside click to close search dropdown
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+      const target = e.target as Node
+      const insideDesktop = desktopDropdownRef.current?.contains(target) ?? false
+      const insideMobile = mobileDropdownRef.current?.contains(target) ?? false
+      if (!insideDesktop && !insideMobile) {
         setShowSearchDropdown(false)
       }
     }
@@ -139,7 +143,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Center: Dynamic Global Search & Location Selector */}
-          <div className="relative flex-1 max-w-md hidden md:flex items-center gap-2" ref={dropdownRef}>
+          <div className="relative flex-1 max-w-md hidden md:flex items-center gap-2" ref={desktopDropdownRef}>
             <div className="w-full flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-100/80 border border-slate-200 text-xs focus-within:border-cyan-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-cyan-100 transition-all">
               <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
               <input
@@ -228,7 +232,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Mobile Location & AQI Trigger Pill */}
-          <div className="flex md:hidden items-center gap-1.5" ref={dropdownRef}>
+          <div className="flex md:hidden items-center gap-1.5" ref={mobileDropdownRef}>
             <button
               onClick={() => setShowSearchDropdown(!showSearchDropdown)}
               className="flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 text-[11px] text-slate-800 cursor-pointer active:scale-95 transition-all shadow-2xs"

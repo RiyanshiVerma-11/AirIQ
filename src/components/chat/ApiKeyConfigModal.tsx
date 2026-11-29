@@ -94,8 +94,9 @@ export const ApiKeyConfigModal: React.FC<ApiKeyConfigModalProps> = ({
           </p>
 
           <div className="space-y-1.5">
-            <label className="font-semibold text-slate-800 block">Gemini API Key:</label>
+            <label htmlFor="gemini-api-key-input" className="font-semibold text-slate-800 block">Gemini API Key:</label>
             <input
+              id="gemini-api-key-input"
               type="password"
               value={apiKeyInput}
               onChange={(e) => setApiKeyInput(e.target.value)}
@@ -114,8 +115,9 @@ export const ApiKeyConfigModal: React.FC<ApiKeyConfigModalProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <label className="font-semibold text-slate-800 block">Model Selection:</label>
+            <label htmlFor="gemini-model-select" className="font-semibold text-slate-800 block">Model Selection:</label>
             <select
+              id="gemini-model-select"
               aria-label="Model Selection"
               value={selectedModel}
               onChange={(e) => setSelectedModel(e.target.value)}

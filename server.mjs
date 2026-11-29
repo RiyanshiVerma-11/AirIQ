@@ -164,9 +164,8 @@ function createSmtpTransporter(overridePort, overrideSecure) {
 
 async function sendViaBrevo(toEmail, otp) {
   const apiKey = process.env.BREVO_API_KEY
-  if (!apiKey) return false
-
-  const senderEmail = process.env.SMTP_USER || 'riyanshi.verma.5356@gmail.com'
+  const senderEmail = process.env.SMTP_USER
+  if (!apiKey || !senderEmail) return false
   const res = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     signal: AbortSignal.timeout(12000),
