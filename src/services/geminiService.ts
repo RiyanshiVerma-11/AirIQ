@@ -57,7 +57,10 @@ export function getStoredGeminiKey(): string {
     if (localKey && localKey.trim()) {
       return localKey.trim()
     }
-    const envKey = (import.meta.env.VITE_GEMINI_API_KEY as string | undefined) || ''
+    const envKey =
+      (import.meta.env.VITE_GEMINI_API_KEY as string | undefined) ||
+      (import.meta.env.GEMINI_API_KEY as string | undefined) ||
+      ''
     return envKey.trim()
   } catch {
     return ''
