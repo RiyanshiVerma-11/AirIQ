@@ -228,7 +228,7 @@ export async function sendPasswordResetOtp(email: string): Promise<string> {
   }
 
   const controller = new AbortController()
-  const timeoutId = setTimeout(() => controller.abort(), 16000)
+  const timeoutId = setTimeout(() => controller.abort(), 28000)
 
   let res: Response
   try {

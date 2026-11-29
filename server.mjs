@@ -7,8 +7,12 @@ import http from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import dns from 'node:dns'
 import { fileURLToPath } from 'node:url'
 import nodemailer from 'nodemailer'
+
+// Force IPv4 DNS resolution first (cloud containers like Render often lack IPv6 routing)
+dns.setDefaultResultOrder('ipv4first')
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const DIST_DIR = path.join(__dirname, 'dist')
@@ -89,9 +93,11 @@ function createSmtpTransporter(overridePort, overrideSecure) {
     host,
     port,
     secure,
-    connectionTimeout: 7000,
-    greetingTimeout: 7000,
-    socketTimeout: 9000,
+    family: 4,
+    requireTLS: !secure,
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 12000,
     auth: { user, pass },
   })
 }
