@@ -1,7 +1,12 @@
 import React, { useState } from 'react'
-import { Printer, HeartPulse, Home, Clock, Shield } from 'lucide-react'
+import { Printer, HeartPulse, Home, Clock, Shield, Calendar, BellRing, Download, ExternalLink, Check } from 'lucide-react'
 import type { AirQualityData, HouseholdProfile } from '../types'
 import { generateDailySmogRoutine } from '../services/routineGeneratorService'
+import {
+  buildActionPlanCalendarEvents,
+  buildGoogleCalendarUrl,
+  downloadActionPlanIcs,
+} from '../services/calendarService'
 import { PlanQuadrantCard } from './plan/PlanQuadrantCard'
 import { EmergencyContactsBar } from './plan/EmergencyContactsBar'
 
@@ -16,9 +21,19 @@ export const FamilyActionPlan: React.FC<FamilyActionPlanProps> = ({
 }) => {
   const routine = generateDailySmogRoutine(profile, airQualityData)
   const [generationDate] = useState(() => new Date().toLocaleDateString())
+  const [alarmMinutes, setAlarmMinutes] = useState<number>(15)
+  const [icsDownloaded, setIcsDownloaded] = useState(false)
+
+  const calendarEvents = buildActionPlanCalendarEvents(profile, airQualityData)
 
   const handlePrint = () => {
     window.print()
+  }
+
+  const handleDownloadIcs = () => {
+    downloadActionPlanIcs(calendarEvents, alarmMinutes)
+    setIcsDownloaded(true)
+    setTimeout(() => setIcsDownloaded(false), 3000)
   }
 
   return (
@@ -33,7 +48,7 @@ export const FamilyActionPlan: React.FC<FamilyActionPlanProps> = ({
             </h1>
           </div>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            One-page protocol sheet ready to print and post on the refrigerator or family noticeboard during severe smog episodes.
+            One-page protocol sheet ready to print, or sync daily smog windows & alarms directly to Apple Calendar and Google Calendar.
           </p>
         </div>
 
@@ -44,6 +59,80 @@ export const FamilyActionPlan: React.FC<FamilyActionPlanProps> = ({
           <Printer className="w-4 h-4" />
           <span>Print / Save as PDF</span>
         </button>
+      </div>
+
+      {/* Calendar Sync & Daily Alarm Reminders Bar */}
+      <div className="rounded-2xl border border-cyan-200 bg-gradient-to-r from-cyan-50/90 via-blue-50/80 to-indigo-50/80 p-4 sm:p-5 space-y-4 print:hidden">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-sm font-black text-slate-900">
+              <Calendar className="w-4 h-4 text-cyan-600" />
+              <span>Save to Google Calendar or Apple Calendar (with Alarms)</span>
+            </div>
+            <p className="text-xs text-slate-600">
+              Sync daily recurring reminders for Morning Lockdown (06:00), Golden Solar Window (12:30), and Night Seal (20:30).
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700">
+              <BellRing className="w-3.5 h-3.5 text-amber-600" />
+              <span>Alarm:</span>
+              <select
+                value={alarmMinutes}
+                onChange={(e) => setAlarmMinutes(Number(e.target.value))}
+                className="bg-transparent font-bold text-slate-900 focus:outline-none cursor-pointer"
+              >
+                <option value={0}>At start time</option>
+                <option value={10}>10 min before</option>
+                <option value={15}>15 min before</option>
+                <option value={30}>30 min before</option>
+              </select>
+            </label>
+
+            <button
+              type="button"
+              onClick={handleDownloadIcs}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm transition-all cursor-pointer"
+            >
+              {icsDownloaded ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Saved .ics with Alarms!</span>
+                </>
+              ) : (
+                <>
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Apple / Outlook (.ics)</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          {calendarEvents.map((ev) => (
+            <a
+              key={ev.id}
+              href={buildGoogleCalendarUrl(ev)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/90 hover:bg-white border border-slate-200 hover:border-cyan-400 text-xs transition-all group"
+            >
+              <div className="truncate">
+                <div className="font-bold text-slate-900 truncate">
+                  {ev.id === 'morning-inversion-lockdown'
+                    ? '06:00 AM Morning Lockdown'
+                    : ev.id === 'golden-solar-flush'
+                      ? '12:30 PM Golden Solar Flush'
+                      : '08:30 PM Night Inversion Seal'}
+                </div>
+                <div className="text-[10px] text-slate-500">Add recurring to Google Calendar</div>
+              </div>
+              <ExternalLink className="w-3.5 h-3.5 text-cyan-600 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+            </a>
+          ))}
+        </div>
       </div>
 
       {/* Printable Sheet Container */}

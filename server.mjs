@@ -1,17 +1,190 @@
 // ─────────────────────────────────────────────────────────────
-// AirIQ – Minimal Standalone Node.js Production Server
+// AirIQ – Standalone Node.js Production Server + SMTP OTP API
 // Used when deploying as a Render Web Service (Node.js runtime).
-// Uses zero external npm dependencies; pure Node built-in modules.
 // ─────────────────────────────────────────────────────────────
 
 import http from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'
+import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
+import nodemailer from 'nodemailer'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const DIST_DIR = path.join(__dirname, 'dist')
 const PORT = parseInt(process.env.PORT || '10000', 10)
+
+// Load local .env file if present (Render injects env vars directly)
+function loadLocalEnv() {
+  const envPath = path.join(__dirname, '.env')
+  if (!fs.existsSync(envPath)) return
+  const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/)
+  for (const line of lines) {
+    const trimmed = line.trim()
+    if (!trimmed || trimmed.startsWith('#')) continue
+    const eqIdx = trimmed.indexOf('=')
+    if (eqIdx <= 0) continue
+    const key = trimmed.slice(0, eqIdx).trim()
+    let val = trimmed.slice(eqIdx + 1).trim()
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+      val = val.slice(1, -1)
+    }
+    if (!(key in process.env)) {
+      process.env[key] = val
+    }
+  }
+}
+loadLocalEnv()
+
+// In-memory OTP store: email -> { otpHash, expiresAt, sentAt, attempts }
+const otpStore = new Map()
+const OTP_TTL_MS = 10 * 60 * 1000 // 10 minutes
+const OTP_COOLDOWN_MS = 60 * 1000 // 60 seconds
+const MAX_OTP_ATTEMPTS = 5
+
+function hashOtp(email, otp) {
+  return crypto.createHash('sha256').update(`${email}:${otp}:airiq_otp`).digest('hex')
+}
+
+function readJsonBody(req) {
+  return new Promise((resolve, reject) => {
+    let raw = ''
+    req.on('data', (chunk) => {
+      raw += chunk
+      if (raw.length > 64 * 1024) {
+        reject(new Error('Request body too large'))
+      }
+    })
+    req.on('end', () => {
+      try {
+        resolve(raw ? JSON.parse(raw) : {})
+      } catch {
+        reject(new Error('Invalid JSON payload'))
+      }
+    })
+    req.on('error', reject)
+  })
+}
+
+function sendJson(res, status, data) {
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+  })
+  res.end(JSON.stringify(data))
+}
+
+function createSmtpTransporter() {
+  const user = process.env.SMTP_USER
+  const pass = (process.env.SMTP_PASS || '').replace(/\s+/g, '')
+  if (!user || !pass) {
+    return null
+  }
+  const host = process.env.SMTP_HOST || 'smtp.gmail.com'
+  const port = parseInt(process.env.SMTP_PORT || '465', 10)
+  const secure = process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : port === 465
+
+  return nodemailer.createTransport({
+    host,
+    port,
+    secure,
+    auth: { user, pass },
+  })
+}
+
+async function handleSendOtp(req, res) {
+  try {
+    const body = await readJsonBody(req)
+    const email = String(body.email || '').toLowerCase().trim()
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return sendJson(res, 400, { error: 'Please enter a valid email address.' })
+    }
+
+    const existing = otpStore.get(email)
+    if (existing && Date.now() - existing.sentAt < OTP_COOLDOWN_MS) {
+      const waitSec = Math.ceil((OTP_COOLDOWN_MS - (Date.now() - existing.sentAt)) / 1000)
+      return sendJson(res, 429, { error: `Please wait ${waitSec}s before requesting another OTP.` })
+    }
+
+    const transporter = createSmtpTransporter()
+    if (!transporter) {
+      return sendJson(res, 503, {
+        error: 'SMTP email service is not configured on the server yet (missing SMTP_USER / SMTP_PASS).',
+      })
+    }
+
+    const otp = String(crypto.randomInt(100000, 1000000))
+    otpStore.set(email, {
+      otpHash: hashOtp(email, otp),
+      expiresAt: Date.now() + OTP_TTL_MS,
+      sentAt: Date.now(),
+      attempts: 0,
+    })
+
+    const fromAddress = process.env.SMTP_FROM || `AirIQ <${process.env.SMTP_USER}>`
+
+    await transporter.sendMail({
+      from: fromAddress,
+      to: email,
+      subject: `${otp} is your AirIQ password reset code`,
+      text: `Your AirIQ verification code is ${otp}. It expires in 10 minutes. If you did not request a password reset, you can safely ignore this email.`,
+      html: `
+        <div style="font-family:Inter,Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;background:#f8fafc;border-radius:16px;border:1px solid #e2e8f0;">
+          <div style="font-size:12px;font-weight:700;color:#0891b2;text-transform:uppercase;letter-spacing:0.08em;">AirIQ CleanAir Security</div>
+          <h2 style="margin:8px 0 12px;color:#0f172a;font-size:20px;">Password Reset Verification Code</h2>
+          <p style="color:#475569;font-size:14px;line-height:1.5;">Use this 6-digit one-time passcode to reset your AirIQ password:</p>
+          <div style="margin:20px 0;padding:16px;background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;text-align:center;font-size:28px;font-weight:800;letter-spacing:6px;color:#0f172a;">
+            ${otp}
+          </div>
+          <p style="color:#64748b;font-size:12px;line-height:1.5;">This code expires in <strong>10 minutes</strong>. If you didn't request this, you can safely ignore this email.</p>
+        </div>
+      `,
+    })
+
+    return sendJson(res, 200, { ok: true, message: '6-digit OTP sent to your email.' })
+  } catch (err) {
+    console.error('[AirIQ SMTP Error]', err)
+    return sendJson(res, 500, { error: 'Failed to send OTP email. Check SMTP credentials and try again.' })
+  }
+}
+
+async function handleVerifyOtp(req, res) {
+  try {
+    const body = await readJsonBody(req)
+    const email = String(body.email || '').toLowerCase().trim()
+    const otp = String(body.otp || '').trim()
+
+    if (!email || !/^\d{6}$/.test(otp)) {
+      return sendJson(res, 400, { error: 'Please provide a valid email and 6-digit OTP.' })
+    }
+
+    const record = otpStore.get(email)
+    if (!record) {
+      return sendJson(res, 400, { error: 'No active OTP found for this email. Please request a new code.' })
+    }
+
+    if (Date.now() > record.expiresAt) {
+      otpStore.delete(email)
+      return sendJson(res, 400, { error: 'This OTP has expired. Please request a new code.' })
+    }
+
+    if (record.attempts >= MAX_OTP_ATTEMPTS) {
+      otpStore.delete(email)
+      return sendJson(res, 429, { error: 'Too many failed attempts. Please request a new OTP.' })
+    }
+
+    record.attempts += 1
+    if (hashOtp(email, otp) !== record.otpHash) {
+      return sendJson(res, 400, { error: 'Incorrect OTP code. Please check your inbox and try again.' })
+    }
+
+    otpStore.delete(email)
+    return sendJson(res, 200, { ok: true, verified: true })
+  } catch (err) {
+    console.error('[AirIQ Verify OTP Error]', err)
+    return sendJson(res, 400, { error: 'Invalid verification request.' })
+  }
+}
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -30,10 +203,20 @@ const MIME_TYPES = {
   '.webp': 'image/webp',
 }
 
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
   // Normalize URL and remove query strings
   const parsedUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`)
   let pathname = decodeURIComponent(parsedUrl.pathname)
+
+  // API endpoints for SMTP OTP password reset
+  if (req.method === 'POST' && pathname === '/api/auth/send-otp') {
+    await handleSendOtp(req, res)
+    return
+  }
+  if (req.method === 'POST' && pathname === '/api/auth/verify-otp') {
+    await handleVerifyOtp(req, res)
+    return
+  }
 
   // Security check to prevent directory traversal
   let safePath = path.normalize(path.join(DIST_DIR, pathname))

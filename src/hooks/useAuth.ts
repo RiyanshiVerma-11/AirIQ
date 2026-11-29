@@ -52,6 +52,15 @@ export function useAuth() {
     }))
   }, [])
 
+  const handleResetPasswordWithOtp = useCallback(
+    async (email: string, otp: string, newPassword: string) => {
+      const user = await authService.resetPasswordWithOtp(email, otp, newPassword)
+      setState({ user, isAuthenticated: true, isLoading: false, isGuest: false })
+      return user
+    },
+    []
+  )
+
   return {
     ...state,
     signUp: handleSignUp,
@@ -59,6 +68,7 @@ export function useAuth() {
     signInAsGuest: handleGuestSignIn,
     signOut: handleSignOut,
     updateName,
+    resetPasswordWithOtp: handleResetPasswordWithOtp,
   }
 }
 

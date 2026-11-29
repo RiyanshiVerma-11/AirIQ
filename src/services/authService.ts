@@ -220,3 +220,79 @@ export function updateUserName(newName: string): void {
     saveUsers(users)
   }
 }
+
+export async function sendPasswordResetOtp(email: string): Promise<string> {
+  const normalizedEmail = email.toLowerCase().trim()
+  if (!normalizedEmail) {
+    throw new Error('Please enter your email address.')
+  }
+
+  const res = await fetch('/api/auth/send-otp', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: normalizedEmail }),
+  })
+
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) {
+    throw new Error(data.error || 'Could not send OTP email. Please try again.')
+  }
+
+  return data.message || 'OTP sent to your email.'
+}
+
+export async function resetPasswordWithOtp(
+  email: string,
+  otp: string,
+  newPassword: string
+): Promise<UserAccount> {
+  const normalizedEmail = email.toLowerCase().trim()
+  const cleanOtp = otp.trim()
+
+  if (!/^\d{6}$/.test(cleanOtp)) {
+    throw new Error('Please enter the 6-digit OTP sent to your email.')
+  }
+  if (newPassword.length < 6) {
+    throw new Error('New password must be at least 6 characters long.')
+  }
+
+  const res = await fetch('/api/auth/verify-otp', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: normalizedEmail, otp: cleanOtp }),
+  })
+
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) {
+    throw new Error(data.error || 'Invalid or expired OTP.')
+  }
+
+  const users = getUsers()
+  const hash = await hashPassword(newPassword)
+  let user = users.find((u) => u.email === normalizedEmail)
+
+  if (user) {
+    user.passwordHash = hash
+  } else {
+    user = {
+      id: generateId(),
+      name: normalizedEmail.split('@')[0] || 'AirIQ User',
+      email: normalizedEmail,
+      passwordHash: hash,
+      createdAt: new Date().toISOString(),
+    }
+    users.push(user)
+  }
+
+  saveUsers(users)
+
+  const session: AuthSession = {
+    userId: user.id,
+    token: generateToken(),
+    expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+    isGuest: false,
+  }
+  saveSession(session)
+
+  return { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt }
+}
