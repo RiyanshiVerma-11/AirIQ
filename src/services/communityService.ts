@@ -1,4 +1,4 @@
-import { CommunityChallenge, CommunityReport } from '../types'
+import type { CommunityChallenge, CommunityReport } from '../types'
 import {
   INITIAL_COMMUNITY_REPORTS,
   INITIAL_CHALLENGES,

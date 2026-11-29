@@ -1,4 +1,4 @@
-import { HouseholdProfile, SustainableAlternative } from '../types'
+import type { HouseholdProfile, SustainableAlternative } from '../types'
 import { SUSTAINABLE_ALTERNATIVES } from '../constants/alternatives'
 
 export { SUSTAINABLE_ALTERNATIVES }

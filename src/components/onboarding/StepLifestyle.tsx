@@ -133,7 +133,7 @@ export const StepLifestyle: React.FC<StepLifestyleProps> = ({
           </label>
           <select
             value={lifestyle.homeType}
-            onChange={(e) => updateField('homeType', e.target.value as any)}
+            onChange={(e) => updateField('homeType', e.target.value as LifestyleProfile['homeType'])}
             className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-cyan-500"
           >
             <option value="apartment">Apartment / High-Rise (Mid Floor) — e.g. Moderate sealing</option>
@@ -177,7 +177,7 @@ export const StepLifestyle: React.FC<StepLifestyleProps> = ({
           </label>
           <select
             value={lifestyle.cookingFuel}
-            onChange={(e) => updateField('cookingFuel', e.target.value as any)}
+            onChange={(e) => updateField('cookingFuel', e.target.value as LifestyleProfile['cookingFuel'])}
             className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-cyan-500"
           >
             <option value="lpg">LPG Cylinder Gas — e.g. Standard pressurized gas stove</option>
@@ -197,7 +197,7 @@ export const StepLifestyle: React.FC<StepLifestyleProps> = ({
           </label>
           <select
             value={lifestyle.winterHeating}
-            onChange={(e) => updateField('winterHeating', e.target.value as any)}
+            onChange={(e) => updateField('winterHeating', e.target.value as LifestyleProfile['winterHeating'])}
             className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-cyan-500"
           >
             <option value="reverse_ac_heatpump">Reverse AC / Heat Pump — e.g. Cleanest efficiency</option>

@@ -45,37 +45,97 @@ const otpStore = new Map()
 const OTP_TTL_MS = 10 * 60 * 1000 // 10 minutes
 const OTP_COOLDOWN_MS = 60 * 1000 // 60 seconds
 const MAX_OTP_ATTEMPTS = 5
+const MAX_OTP_STORE_SIZE = 1000
+
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(self)',
+  'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
+}
 
 function hashOtp(email, otp) {
   return crypto.createHash('sha256').update(`${email}:${otp}:airiq_otp`).digest('hex')
 }
 
+function verifyOtpHash(email, otp, expectedHex) {
+  const actualBuf = Buffer.from(hashOtp(email, otp), 'hex')
+  const expectedBuf = Buffer.from(expectedHex, 'hex')
+  if (actualBuf.length !== expectedBuf.length) return false
+  return crypto.timingSafeEqual(actualBuf, expectedBuf)
+}
+
+function pruneExpiredOtps() {
+  const now = Date.now()
+  for (const [key, record] of otpStore.entries()) {
+    if (now > record.expiresAt) {
+      otpStore.delete(key)
+    }
+  }
+  while (otpStore.size >= MAX_OTP_STORE_SIZE) {
+    const oldestKey = otpStore.keys().next().value
+    if (!oldestKey) break
+    otpStore.delete(oldestKey)
+  }
+}
+
+function buildOtpEmailHtml(otp) {
+  return `
+    <div style="font-family:Inter,Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;background:#f8fafc;border-radius:16px;border:1px solid #e2e8f0;">
+      <div style="font-size:12px;font-weight:700;color:#0891b2;text-transform:uppercase;letter-spacing:0.08em;">AirIQ CleanAir Security</div>
+      <h2 style="margin:8px 0 12px;color:#0f172a;font-size:20px;">Password Reset Verification Code</h2>
+      <p style="color:#475569;font-size:14px;line-height:1.5;">Use this 6-digit one-time passcode to reset your AirIQ password:</p>
+      <div style="margin:20px 0;padding:16px;background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;text-align:center;font-size:28px;font-weight:800;letter-spacing:6px;color:#0f172a;">
+        ${otp}
+      </div>
+      <p style="color:#64748b;font-size:12px;line-height:1.5;">This code expires in <strong>10 minutes</strong>. If you didn't request this, you can safely ignore this email.</p>
+    </div>
+  `
+}
+
 function readJsonBody(req) {
   return new Promise((resolve, reject) => {
     let raw = ''
+    let settled = false
     req.on('data', (chunk) => {
+      if (settled) return
       raw += chunk
       if (raw.length > 64 * 1024) {
+        settled = true
         reject(new Error('Request body too large'))
+        req.destroy()
       }
     })
     req.on('end', () => {
+      if (settled) return
       try {
         resolve(raw ? JSON.parse(raw) : {})
       } catch {
         reject(new Error('Invalid JSON payload'))
       }
     })
-    req.on('error', reject)
+    req.on('error', (err) => {
+      if (!settled) reject(err)
+    })
   })
 }
 
 function sendJson(res, status, data) {
   res.writeHead(status, {
+    ...SECURITY_HEADERS,
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
   })
   res.end(JSON.stringify(data))
+}
+
+function sendText(res, status, body) {
+  res.writeHead(status, {
+    ...SECURITY_HEADERS,
+    'Content-Type': 'text/plain; charset=utf-8',
+  })
+  res.end(body)
 }
 
 function createSmtpTransporter(overridePort, overrideSecure) {
@@ -109,6 +169,7 @@ async function sendViaBrevo(toEmail, otp) {
   const senderEmail = process.env.SMTP_USER || 'riyanshi.verma.5356@gmail.com'
   const res = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
+    signal: AbortSignal.timeout(12000),
     headers: {
       'accept': 'application/json',
       'content-type': 'application/json',
@@ -118,17 +179,7 @@ async function sendViaBrevo(toEmail, otp) {
       sender: { name: 'AirIQ CleanAir', email: senderEmail },
       to: [{ email: toEmail }],
       subject: `${otp} is your AirIQ password reset code`,
-      htmlContent: `
-        <div style="font-family:Inter,Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;background:#f8fafc;border-radius:16px;border:1px solid #e2e8f0;">
-          <div style="font-size:12px;font-weight:700;color:#0891b2;text-transform:uppercase;letter-spacing:0.08em;">AirIQ CleanAir Security</div>
-          <h2 style="margin:8px 0 12px;color:#0f172a;font-size:20px;">Password Reset Verification Code</h2>
-          <p style="color:#475569;font-size:14px;line-height:1.5;">Use this 6-digit one-time passcode to reset your AirIQ password:</p>
-          <div style="margin:20px 0;padding:16px;background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;text-align:center;font-size:28px;font-weight:800;letter-spacing:6px;color:#0f172a;">
-            ${otp}
-          </div>
-          <p style="color:#64748b;font-size:12px;line-height:1.5;">This code expires in <strong>10 minutes</strong>.</p>
-        </div>
-      `,
+      htmlContent: buildOtpEmailHtml(otp),
     }),
   })
   if (!res.ok) {
@@ -142,8 +193,14 @@ async function sendViaWebhook(toEmail, otp) {
   const webhookUrl = process.env.SMTP_WEBHOOK_URL
   if (!webhookUrl) return false
 
+  const parsed = new URL(webhookUrl)
+  if (parsed.protocol !== 'https:') {
+    throw new Error('SMTP_WEBHOOK_URL must use HTTPS')
+  }
+
   const res = await fetch(webhookUrl, {
     method: 'POST',
+    signal: AbortSignal.timeout(12000),
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       to: toEmail,
@@ -161,10 +218,11 @@ async function handleSendOtp(req, res) {
   try {
     const body = await readJsonBody(req)
     const email = String(body.email || '').toLowerCase().trim()
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return sendJson(res, 400, { error: 'Please enter a valid email address.' })
     }
 
+    pruneExpiredOtps()
     const existing = otpStore.get(email)
     if (existing && Date.now() - existing.sentAt < OTP_COOLDOWN_MS) {
       const waitSec = Math.ceil((OTP_COOLDOWN_MS - (Date.now() - existing.sentAt)) / 1000)
@@ -190,6 +248,7 @@ async function handleSendOtp(req, res) {
     // 2. Fallback to direct SMTP (works locally and on paid hosts)
     const transporter = createSmtpTransporter()
     if (!transporter) {
+      otpStore.delete(email)
       return sendJson(res, 503, {
         error: 'Email service is not configured (set BREVO_API_KEY, SMTP_WEBHOOK_URL, or SMTP_USER/SMTP_PASS).',
       })
@@ -201,17 +260,7 @@ async function handleSendOtp(req, res) {
       to: email,
       subject: `${otp} is your AirIQ password reset code`,
       text: `Your AirIQ verification code is ${otp}. It expires in 10 minutes. If you did not request a password reset, you can safely ignore this email.`,
-      html: `
-        <div style="font-family:Inter,Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;background:#f8fafc;border-radius:16px;border:1px solid #e2e8f0;">
-          <div style="font-size:12px;font-weight:700;color:#0891b2;text-transform:uppercase;letter-spacing:0.08em;">AirIQ CleanAir Security</div>
-          <h2 style="margin:8px 0 12px;color:#0f172a;font-size:20px;">Password Reset Verification Code</h2>
-          <p style="color:#475569;font-size:14px;line-height:1.5;">Use this 6-digit one-time passcode to reset your AirIQ password:</p>
-          <div style="margin:20px 0;padding:16px;background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;text-align:center;font-size:28px;font-weight:800;letter-spacing:6px;color:#0f172a;">
-            ${otp}
-          </div>
-          <p style="color:#64748b;font-size:12px;line-height:1.5;">This code expires in <strong>10 minutes</strong>. If you didn't request this, you can safely ignore this email.</p>
-        </div>
-      `,
+      html: buildOtpEmailHtml(otp),
     }
 
     try {
@@ -266,7 +315,7 @@ async function handleVerifyOtp(req, res) {
     }
 
     record.attempts += 1
-    if (hashOtp(email, otp) !== record.otpHash) {
+    if (!verifyOtpHash(email, otp, record.otpHash)) {
       return sendJson(res, 400, { error: 'Incorrect OTP code. Please check your inbox and try again.' })
     }
 
@@ -295,60 +344,67 @@ const MIME_TYPES = {
   '.webp': 'image/webp',
 }
 
-const server = http.createServer(async (req, res) => {
-  // Normalize URL and remove query strings
-  const parsedUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`)
-  let pathname = decodeURIComponent(parsedUrl.pathname)
+export function createAppServer() {
+  return http.createServer(async (req, res) => {
+    // Normalize URL and guard against malformed percent-encoding
+    const parsedUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`)
+    let pathname
+    try {
+      pathname = decodeURIComponent(parsedUrl.pathname)
+    } catch {
+      return sendText(res, 400, '400 Bad Request')
+    }
 
-  // API endpoints for SMTP OTP password reset
-  if (req.method === 'POST' && pathname === '/api/auth/send-otp') {
-    await handleSendOtp(req, res)
-    return
-  }
-  if (req.method === 'POST' && pathname === '/api/auth/verify-otp') {
-    await handleVerifyOtp(req, res)
-    return
-  }
-
-  // Security check to prevent directory traversal
-  let safePath = path.normalize(path.join(DIST_DIR, pathname))
-  if (!safePath.startsWith(DIST_DIR)) {
-    res.writeHead(403, { 'Content-Type': 'text/plain' })
-    res.end('403 Forbidden')
-    return
-  }
-
-  // Check if file exists
-  fs.stat(safePath, (err, stats) => {
-    if (!err && stats.isFile()) {
-      serveFile(safePath, res)
+    // API endpoints for OTP password reset
+    if (req.method === 'POST' && pathname === '/api/auth/send-otp') {
+      await handleSendOtp(req, res)
+      return
+    }
+    if (req.method === 'POST' && pathname === '/api/auth/verify-otp') {
+      await handleVerifyOtp(req, res)
       return
     }
 
-    if (!err && stats.isDirectory()) {
-      const indexPath = path.join(safePath, 'index.html')
-      if (fs.existsSync(indexPath)) {
-        serveFile(indexPath, res)
-        return
-      }
+    // Security check to prevent directory traversal (strict boundary check)
+    const safePath = path.resolve(DIST_DIR, `.${pathname}`)
+    if (safePath !== DIST_DIR && !safePath.startsWith(DIST_DIR + path.sep)) {
+      return sendText(res, 403, '403 Forbidden')
     }
 
-    // SPA Fallback: Route all non-file routes to /index.html
-    const fallbackPath = path.join(DIST_DIR, 'index.html')
-    if (fs.existsSync(fallbackPath)) {
-      serveFile(fallbackPath, res)
-    } else {
-      res.writeHead(404, { 'Content-Type': 'text/plain' })
-      res.end('404 Not Found - Build dist directory missing. Run npm run build first.')
-    }
+    // Check if file exists
+    fs.stat(safePath, (err, stats) => {
+      if (!err && stats.isFile()) {
+        serveFile(safePath, res)
+        return
+      }
+
+      if (!err && stats.isDirectory()) {
+        const indexPath = path.join(safePath, 'index.html')
+        if (fs.existsSync(indexPath)) {
+          serveFile(indexPath, res)
+          return
+        }
+      }
+
+      // SPA Fallback: Route all non-file routes to /index.html
+      const fallbackPath = path.join(DIST_DIR, 'index.html')
+      if (fs.existsSync(fallbackPath)) {
+        serveFile(fallbackPath, res)
+      } else {
+        sendText(res, 404, '404 Not Found - Build dist directory missing. Run npm run build first.')
+      }
+    })
   })
-})
+}
 
 function serveFile(filePath, res) {
   const ext = path.extname(filePath).toLowerCase()
   const contentType = MIME_TYPES[ext] || 'application/octet-stream'
 
-  const headers = { 'Content-Type': contentType }
+  const headers = {
+    ...SECURITY_HEADERS,
+    'Content-Type': contentType,
+  }
   if (filePath.includes(`${path.sep}assets${path.sep}`)) {
     headers['Cache-Control'] = 'public, max-age=31536000, immutable'
   } else {
@@ -360,6 +416,14 @@ function serveFile(filePath, res) {
   stream.pipe(res)
 }
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`[AirIQ Production Server] Listening on http://0.0.0.0:${PORT}`)
-})
+export { otpStore }
+
+const isMainEntry =
+  Boolean(process.argv[1]) && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+
+if (isMainEntry) {
+  const server = createAppServer()
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log(`[AirIQ Production Server] Listening on http://0.0.0.0:${PORT}`)
+  })
+}

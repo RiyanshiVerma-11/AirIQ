@@ -13,6 +13,7 @@ import { PRESET_LOCATIONS } from '../constants/locations'
 import { getCategoryBadgeColor } from '../services/airQualityService'
 import { searchGlobalLocations, detectUserGeolocation } from '../services/geocodingService'
 import { useAuthContext } from '../contexts/useAuthContext'
+import { getErrorMessage } from '../utils/errorUtils'
 
 interface NavbarProps {
   currentLocation: LocationData
@@ -44,6 +45,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [isSearching, setIsSearching] = useState(false)
   const [showSearchDropdown, setShowSearchDropdown] = useState(false)
   const [isDetectingGps, setIsDetectingGps] = useState(false)
+  const [gpsError, setGpsError] = useState<string | null>(null)
 
   const dropdownRef = useRef<HTMLDivElement>(null)
 
@@ -91,6 +93,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   }, [searchQuery])
 
   const handleGpsDetect = async () => {
+    setGpsError(null)
     setIsDetectingGps(true)
     try {
       const loc = await detectUserGeolocation()
@@ -99,8 +102,8 @@ export const Navbar: React.FC<NavbarProps> = ({
         setShowSearchDropdown(false)
         setSearchQuery('')
       }
-    } catch (err: any) {
-      alert(err?.message || 'Could not detect your live location. Please allow browser location access.')
+    } catch (err: unknown) {
+      setGpsError(getErrorMessage(err, 'Could not detect your live location. Please allow browser location access.'))
     } finally {
       setIsDetectingGps(false)
     }
@@ -172,6 +175,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <MapPin className="w-4 h-4 text-cyan-600 shrink-0" />
                   <span>Use My Live GPS Geolocation</span>
                 </button>
+                {gpsError && (
+                  <div role="alert" className="text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5">
+                    {gpsError}
+                  </div>
+                )}
 
                 <div className="text-[10px] uppercase font-bold text-slate-400 px-2 pt-2">
                   {searchResults.length > 0 ? 'Search Results' : 'Major Global Smog Hotspots'}
@@ -244,12 +252,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2">
                   <span className="font-bold text-slate-900 text-sm">Select Global Smog Location</span>
                   <button
+                    type="button"
                     onClick={() => setShowSearchDropdown(false)}
+                    aria-label="Close location menu"
                     className="p-1 rounded-md text-slate-400 hover:text-slate-800"
                   >
                     ✕
                   </button>
                 </div>
+                {gpsError && (
+                  <div role="alert" className="text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5">
+                    {gpsError}
+                  </div>
+                )}
 
                 {/* Mobile Search Input */}
                 <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus-within:border-cyan-500">

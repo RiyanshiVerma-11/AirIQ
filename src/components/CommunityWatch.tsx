@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react'
-import { Users, AlertTriangle, PlusCircle, Sparkles, Search, Filter } from 'lucide-react'
+import { Users, AlertTriangle, PlusCircle, Sparkles, Search } from 'lucide-react'
 import { useCommunityData } from '../hooks/useCommunityData'
 import { SmogReportForm } from './community/SmogReportForm'
 import { ReportItemCard } from './community/ReportItemCard'

@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { ArrowLeft, Mail, Lock, User, AlertCircle, Loader2, Sparkles, CheckCircle2 } from 'lucide-react'
 import { useAuthContext } from '../../contexts/useAuthContext'
+import { getErrorMessage } from '../../utils/errorUtils'
 
 interface SignUpFormProps {
   onBackToWelcome: () => void
@@ -42,8 +43,8 @@ export const SignUpForm: React.FC<SignUpFormProps> = ({
       setIsSubmitting(true)
       await signUp(name, email, password)
       onSuccess()
-    } catch (err: any) {
-      setError(err?.message || 'Failed to create account. Please try again.')
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to create account. Please try again.'))
     } finally {
       setIsSubmitting(false)
     }
@@ -74,7 +75,7 @@ export const SignUpForm: React.FC<SignUpFormProps> = ({
         </div>
 
         {error && (
-          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2">
+          <div role="alert" className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>

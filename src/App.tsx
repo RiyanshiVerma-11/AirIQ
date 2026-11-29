@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, Suspense, lazy } from 'react'
 import { Sparkles, ShieldAlert, Loader2 } from 'lucide-react'
 import { useAirQuality } from './hooks/useAirQuality'
 import { useHouseholdProfile } from './hooks/useHouseholdProfile'
@@ -13,14 +13,28 @@ import { Navbar } from './components/Navbar'
 import { Sidebar } from './components/Sidebar'
 import { BottomDockNav } from './components/BottomDockNav'
 import { AQIDashboard } from './components/AQIDashboard'
-import { RoutineGenerator } from './components/RoutineGenerator'
-import { IAQSimulator } from './components/IAQSimulator'
-import { SustainableSwaps } from './components/SustainableSwaps'
-import { AuraAIChat } from './components/AuraAIChat'
-import { CommunityWatch } from './components/CommunityWatch'
-import { FamilyActionPlan } from './components/FamilyActionPlan'
+import { ErrorBoundary } from './components/common/ErrorBoundary'
 import type { LocationData } from './types'
 import './App.css'
+
+const RoutineGenerator = lazy(() =>
+  import('./components/RoutineGenerator').then((m) => ({ default: m.RoutineGenerator }))
+)
+const IAQSimulator = lazy(() =>
+  import('./components/IAQSimulator').then((m) => ({ default: m.IAQSimulator }))
+)
+const SustainableSwaps = lazy(() =>
+  import('./components/SustainableSwaps').then((m) => ({ default: m.SustainableSwaps }))
+)
+const AuraAIChat = lazy(() =>
+  import('./components/AuraAIChat').then((m) => ({ default: m.AuraAIChat }))
+)
+const CommunityWatch = lazy(() =>
+  import('./components/CommunityWatch').then((m) => ({ default: m.CommunityWatch }))
+)
+const FamilyActionPlan = lazy(() =>
+  import('./components/FamilyActionPlan').then((m) => ({ default: m.FamilyActionPlan }))
+)
 
 function AppContent() {
   const { isAuthenticated, isLoading: isLoadingAuth, user } = useAuthContext()
@@ -99,6 +113,13 @@ function AppContent() {
   // 4. Authenticated & Onboarded -> Main Full AirIQ Product Application
   return (
     <div className="min-h-screen flex bg-slate-50 text-slate-900 selection:bg-cyan-500/20 selection:text-cyan-900">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-slate-900 focus:text-white focus:text-xs focus:font-bold"
+      >
+        Skip to main content
+      </a>
+
       {/* Hideable / Collapsible Sidebar (Desktop) */}
       <Sidebar
         activeTab={activeTab}
@@ -129,7 +150,11 @@ function AppContent() {
         />
 
         {/* Main Content Viewport */}
-        <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-28 md:pb-12">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-28 md:pb-12 focus:outline-none"
+        >
           {isLoadingAQI && !airQualityData ? (
             <div className="flex flex-col items-center justify-center h-96 space-y-4">
               <Loader2 className="w-10 h-10 text-cyan-600 animate-spin" />
@@ -154,36 +179,45 @@ function AppContent() {
                 />
               )}
 
-              {activeTab === 'routine' && (
-                <RoutineGenerator
-                  profile={profile}
-                  onUpdateProfile={updateProfile}
-                  airQualityData={airQualityData}
-                />
-              )}
+              <Suspense
+                fallback={
+                  <div className="flex items-center justify-center py-20 text-xs text-slate-500 gap-2">
+                    <Loader2 className="w-5 h-5 text-cyan-600 animate-spin" />
+                    <span>Loading view...</span>
+                  </div>
+                }
+              >
+                {activeTab === 'routine' && (
+                  <RoutineGenerator
+                    profile={profile}
+                    onUpdateProfile={updateProfile}
+                    airQualityData={airQualityData}
+                  />
+                )}
 
-              {activeTab === 'iaq-lab' && <IAQSimulator airQualityData={airQualityData} />}
+                {activeTab === 'iaq-lab' && <IAQSimulator airQualityData={airQualityData} />}
 
-              {activeTab === 'swaps' && <SustainableSwaps profile={profile} />}
+                {activeTab === 'swaps' && <SustainableSwaps profile={profile} />}
 
-              {activeTab === 'aura-ai' && (
-                <AuraAIChat
-                  airQualityData={airQualityData}
-                  profile={profile}
-                  isKeyModalOpen={isKeyModalOpen}
-                  onCloseKeyModal={() => setIsKeyModalOpen(false)}
-                  onKeyUpdated={handleKeyUpdated}
-                />
-              )}
+                {activeTab === 'aura-ai' && (
+                  <AuraAIChat
+                    airQualityData={airQualityData}
+                    profile={profile}
+                    isKeyModalOpen={isKeyModalOpen}
+                    onCloseKeyModal={() => setIsKeyModalOpen(false)}
+                    onKeyUpdated={handleKeyUpdated}
+                  />
+                )}
 
-              {activeTab === 'community' && <CommunityWatch />}
+                {activeTab === 'community' && <CommunityWatch />}
 
-              {activeTab === 'action-plan' && (
-                <FamilyActionPlan
-                  profile={profile}
-                  airQualityData={airQualityData}
-                />
-              )}
+                {activeTab === 'action-plan' && (
+                  <FamilyActionPlan
+                    profile={profile}
+                    airQualityData={airQualityData}
+                  />
+                )}
+              </Suspense>
             </div>
           ) : (
             <div className="p-8 text-center text-slate-500">
@@ -234,8 +268,10 @@ function AppContent() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <AppContent />
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
+    </ErrorBoundary>
   )
 }

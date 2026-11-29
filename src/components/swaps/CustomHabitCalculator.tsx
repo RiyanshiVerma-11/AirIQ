@@ -1,8 +1,10 @@
 import React, { useState } from 'react'
 import { Calculator } from 'lucide-react'
 
+type VehicleEngineType = 'diesel' | 'petrol' | 'two_wheeler' | 'cng'
+
 export const CustomHabitCalculator: React.FC = () => {
-  const [vehicleType, setVehicleType] = useState<'diesel' | 'petrol' | 'two_wheeler' | 'cng'>('diesel')
+  const [vehicleType, setVehicleType] = useState<VehicleEngineType>('diesel')
   const [commuteDistanceKm, setCommuteDistanceKm] = useState<number>(25)
   const [daysPerWeek, setDaysPerWeek] = useState<number>(5)
   const [fuelPricePerLiter] = useState<number>(1.2) // in USD or equivalent
@@ -26,6 +28,7 @@ export const CustomHabitCalculator: React.FC = () => {
 
   // Swapped to Electric Metro Transit (assumes 92% reduction in localized ground-level emissions)
   const avertedPM25G = Math.round(monthlyPM25G * 0.92)
+  const avertedNOxG = Math.round(monthlyNOxG * 0.88)
   const avertedCO2Kg = Math.round(monthlyCO2Kg * 0.78)
   const monthlyNetSavings = Math.max(15, Math.round(monthlyFuelCost * 0.65))
 
@@ -52,7 +55,7 @@ export const CustomHabitCalculator: React.FC = () => {
           <select
             aria-label="Vehicle Engine"
             value={vehicleType}
-            onChange={(e) => setVehicleType(e.target.value as any)}
+            onChange={(e) => setVehicleType(e.target.value as VehicleEngineType)}
             className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-slate-900 cursor-pointer"
           >
             <option value="diesel">Diesel Passenger Car (Highest PM2.5/NOx)</option>
@@ -104,7 +107,8 @@ export const CustomHabitCalculator: React.FC = () => {
             Impact of Swapping 2 Days/Week to Electric Metro Transit:
           </span>
           <p className="text-slate-700 text-[11px] mt-0.5">
-            Avoids <strong className="text-slate-900">{avertedPM25G}g PM2.5</strong> and{' '}
+            Avoids <strong className="text-slate-900">{avertedPM25G}g PM2.5</strong>,{' '}
+            <strong className="text-slate-900">{avertedNOxG}g NOx</strong>, and{' '}
             <strong className="text-slate-900">{avertedCO2Kg}kg CO2</strong> from entering roadside air every month.
           </p>
         </div>

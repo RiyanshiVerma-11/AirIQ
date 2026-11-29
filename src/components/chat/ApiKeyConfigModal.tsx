@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Key, ExternalLink, CheckCircle2, AlertCircle } from 'lucide-react'
 
 interface ApiKeyConfigModalProps {
@@ -28,6 +28,15 @@ export const ApiKeyConfigModal: React.FC<ApiKeyConfigModalProps> = ({
     success?: boolean
   } | null>(null)
 
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, onClose])
+
   if (!isOpen) return null
 
   const handleTest = async () => {
@@ -56,15 +65,22 @@ export const ApiKeyConfigModal: React.FC<ApiKeyConfigModalProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-150">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="apikey-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-150"
+    >
       <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-5">
         <div className="flex items-center justify-between border-b border-slate-200 pb-3">
           <div className="flex items-center gap-2">
             <Key className="w-5 h-5 text-cyan-600" />
-            <h3 className="text-base font-bold text-slate-900">Configure Google Gemini GenAI</h3>
+            <h3 id="apikey-modal-title" className="text-base font-bold text-slate-900">Configure Google Gemini GenAI</h3>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close API key modal"
             className="text-slate-400 hover:text-slate-700 text-xs font-bold cursor-pointer"
           >
             ✕

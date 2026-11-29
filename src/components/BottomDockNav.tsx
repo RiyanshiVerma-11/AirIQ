@@ -80,9 +80,11 @@ export const BottomDockNav: React.FC<BottomDockNavProps> = ({
             return (
               <button
                 key={item.id}
+                type="button"
                 onClick={() => onSelectTab(item.id)}
                 className="relative -top-3 flex flex-col items-center group cursor-pointer focus:outline-none"
                 aria-label={item.label}
+                aria-current={isActive ? 'page' : undefined}
               >
                 <div
                   className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 shadow-md ${
@@ -103,7 +105,9 @@ export const BottomDockNav: React.FC<BottomDockNavProps> = ({
           return (
             <button
               key={item.id}
+              type="button"
               onClick={() => onSelectTab(item.id)}
+              aria-current={isActive ? 'page' : undefined}
               className={`flex-1 py-1.5 flex flex-col items-center justify-center transition-all cursor-pointer rounded-xl ${
                 isActive ? 'text-slate-900' : 'text-slate-600 hover:text-slate-700'
               }`}

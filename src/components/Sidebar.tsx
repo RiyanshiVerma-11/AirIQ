@@ -244,7 +244,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
           return (
             <button
               key={tab.id}
+              type="button"
               onClick={() => onSelectTab(tab.id)}
+              aria-current={isActive ? 'page' : undefined}
               className={`w-full flex items-center rounded-xl transition-all cursor-pointer group text-left ${
                 isCollapsed
                   ? 'justify-center p-2 my-1'

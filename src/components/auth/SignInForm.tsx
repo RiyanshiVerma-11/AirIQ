@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { ArrowLeft, Mail, Lock, AlertCircle, Loader2, Sparkles, KeyRound, CheckCircle2, ShieldCheck } from 'lucide-react'
 import { useAuthContext } from '../../contexts/useAuthContext'
 import { sendPasswordResetOtp } from '../../services/authService'
+import { getErrorMessage } from '../../utils/errorUtils'
 
 interface SignInFormProps {
   onBackToWelcome: () => void
@@ -43,8 +44,8 @@ export const SignInForm: React.FC<SignInFormProps> = ({
       setIsSubmitting(true)
       await signIn(email, password)
       onSuccess()
-    } catch (err: any) {
-      setError(err?.message || 'Invalid email or password.')
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Invalid email or password.'))
     } finally {
       setIsSubmitting(false)
     }
@@ -65,8 +66,8 @@ export const SignInForm: React.FC<SignInFormProps> = ({
       const msg = await sendPasswordResetOtp(email)
       setInfoMsg(msg)
       setMode('forgot_otp')
-    } catch (err: any) {
-      setError(err?.message || 'Could not send OTP.')
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Could not send OTP.'))
     } finally {
       setIsSubmitting(false)
     }
@@ -81,8 +82,8 @@ export const SignInForm: React.FC<SignInFormProps> = ({
       setIsSubmitting(true)
       await resetPasswordWithOtp(email, otp, newPassword)
       onSuccess()
-    } catch (err: any) {
-      setError(err?.message || 'Could not verify OTP or reset password.')
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Could not verify OTP or reset password.'))
     } finally {
       setIsSubmitting(false)
     }
@@ -97,8 +98,8 @@ export const SignInForm: React.FC<SignInFormProps> = ({
       setIsSubmitting(true)
       await signIn('demo.family@airiq.org', 'cleanair2024')
       onSuccess()
-    } catch (err: any) {
-      setError(err?.message || 'Could not sign in with demo account.')
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Could not sign in with demo account.'))
     } finally {
       setIsSubmitting(false)
     }
@@ -156,14 +157,14 @@ export const SignInForm: React.FC<SignInFormProps> = ({
         </div>
 
         {error && (
-          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2">
+          <div role="alert" className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
         )}
 
         {infoMsg && (
-          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs flex items-start gap-2">
+          <div role="status" aria-live="polite" className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs flex items-start gap-2">
             <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{infoMsg}</span>
           </div>

@@ -1,4 +1,4 @@
-import { AirQualityData, DailySmogRoutine, HouseholdProfile, RoutineTimeSlot } from '../types'
+import type { AirQualityData, DailySmogRoutine, HouseholdProfile, RoutineTimeSlot } from '../types'
 
 export function generateDailySmogRoutine(
   profile: HouseholdProfile,

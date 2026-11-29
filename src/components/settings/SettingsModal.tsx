@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { X, User, LogOut, RotateCcw, ShieldCheck, Mail, Key, Check } from 'lucide-react'
 import { useAuthContext } from '../../contexts/useAuthContext'
 import { getOnboardingProfile } from '../../services/onboardingService'
@@ -22,6 +22,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [name, setName] = useState(user?.name || '')
   const [isSaved, setIsSaved] = useState(false)
 
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, onClose])
+
   if (!isOpen) return null
 
   const handleSaveName = (e: React.FormEvent) => {
@@ -39,7 +48,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-150">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-150"
+    >
       <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 space-y-6 shadow-2xl relative">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-200 pb-4">
@@ -48,14 +62,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <User className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900">AirIQ Account & Preferences</h3>
+              <h3 id="settings-modal-title" className="text-base font-bold text-slate-900">AirIQ Account & Preferences</h3>
               <p className="text-[11px] text-slate-500">
                 Manage your identity, household calibrations, and AI keys.
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close settings modal"
             className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />

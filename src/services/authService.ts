@@ -238,8 +238,8 @@ export async function sendPasswordResetOtp(email: string): Promise<string> {
       body: JSON.stringify({ email: normalizedEmail }),
       signal: controller.signal,
     })
-  } catch (err: any) {
-    if (err?.name === 'AbortError') {
+  } catch (err: unknown) {
+    if (err instanceof Error && err.name === 'AbortError') {
       throw new Error('Request timed out. The server may be waking up or SMTP ports are blocked on this host.')
     }
     throw new Error('Could not reach the email server. Please try again.')

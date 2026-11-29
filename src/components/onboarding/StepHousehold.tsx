@@ -212,9 +212,12 @@ export const StepHousehold: React.FC<StepHouseholdProps> = ({
         </div>
 
         {/* Pets Toggle with Example */}
-        <div
+        <button
+          type="button"
+          role="switch"
+          aria-checked={hasPets}
           onClick={() => onTogglePets(!hasPets)}
-          className={`p-4 rounded-2xl border flex items-center justify-between cursor-pointer transition-all ${
+          className={`w-full text-left p-4 rounded-2xl border flex items-center justify-between cursor-pointer transition-all ${
             hasPets
               ? 'bg-cyan-50 border-cyan-500'
               : 'bg-slate-50/70 border-slate-200 hover:border-slate-300'
@@ -245,7 +248,7 @@ export const StepHousehold: React.FC<StepHouseholdProps> = ({
               }`}
             />
           </div>
-        </div>
+        </button>
       </div>
 
       <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 flex items-start gap-2">

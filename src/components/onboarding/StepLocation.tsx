@@ -3,6 +3,7 @@ import { MapPin, Search, Loader2, Sparkles, Check, Compass } from 'lucide-react'
 import type { LocationData } from '../../types'
 import { PRESET_LOCATIONS } from '../../constants/locations'
 import { searchGlobalLocations, detectUserGeolocation } from '../../services/geocodingService'
+import { getErrorMessage } from '../../utils/errorUtils'
 
 interface StepLocationProps {
   selectedLocation: LocationData | null
@@ -17,6 +18,7 @@ export const StepLocation: React.FC<StepLocationProps> = ({
   const [results, setResults] = useState<LocationData[]>([])
   const [isSearching, setIsSearching] = useState(false)
   const [isDetectingGps, setIsDetectingGps] = useState(false)
+  const [gpsError, setGpsError] = useState<string | null>(null)
 
   const handleQueryChange = (val: string) => {
     setQuery(val)
@@ -46,12 +48,13 @@ export const StepLocation: React.FC<StepLocationProps> = ({
   }, [query])
 
   const handleGps = async () => {
+    setGpsError(null)
     setIsDetectingGps(true)
     try {
       const loc = await detectUserGeolocation()
       if (loc) onSelect(loc)
-    } catch {
-      alert('Could not detect GPS coordinates. Please select or search your city.')
+    } catch (err: unknown) {
+      setGpsError(getErrorMessage(err, 'Could not detect GPS coordinates. Please select or search your city.'))
     } finally {
       setIsDetectingGps(false)
     }
@@ -99,15 +102,22 @@ export const StepLocation: React.FC<StepLocationProps> = ({
       </div>
 
       {/* GPS Detection Button */}
-      <button
-        type="button"
-        onClick={handleGps}
-        disabled={isDetectingGps}
-        className="w-full py-2.5 px-4 rounded-xl bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 text-cyan-700 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-[0.99]"
-      >
-        <MapPin className={`w-4 h-4 text-cyan-600 ${isDetectingGps ? 'animate-bounce' : ''}`} />
-        <span>{isDetectingGps ? 'Detecting Local Microclimate GPS...' : '📍 Auto-Detect My Live Location via GPS'}</span>
-      </button>
+      <div className="space-y-2">
+        <button
+          type="button"
+          onClick={handleGps}
+          disabled={isDetectingGps}
+          className="w-full py-2.5 px-4 rounded-xl bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 text-cyan-700 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-[0.99]"
+        >
+          <MapPin className={`w-4 h-4 text-cyan-600 ${isDetectingGps ? 'animate-bounce' : ''}`} />
+          <span>{isDetectingGps ? 'Detecting Local Microclimate GPS...' : '📍 Auto-Detect My Live Location via GPS'}</span>
+        </button>
+        {gpsError && (
+          <div role="alert" className="text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+            {gpsError}
+          </div>
+        )}
+      </div>
 
       {/* Search Results Dropdown or Presets */}
       <div className="space-y-2">

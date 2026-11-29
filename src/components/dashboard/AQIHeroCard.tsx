@@ -17,6 +17,7 @@ import {
 import type { AirQualityData, LocationData } from '../../types'
 import { getCategoryBadgeColor } from '../../services/airQualityService'
 import { detectUserGeolocation } from '../../services/geocodingService'
+import { getErrorMessage } from '../../utils/errorUtils'
 import { CategoryBadge } from '../common/CategoryBadge'
 
 interface AQIHeroCardProps {
@@ -43,8 +44,8 @@ export const AQIHeroCard: React.FC<AQIHeroCardProps> = ({ data, onNavigateTab, o
       if (loc) {
         onSelectLocation(loc)
       }
-    } catch (err: any) {
-      setGpsError(err?.message || 'Could not access GPS location.')
+    } catch (err: unknown) {
+      setGpsError(getErrorMessage(err, 'Could not access GPS location.'))
     } finally {
       setIsDetectingGps(false)
     }
@@ -183,7 +184,7 @@ export const AQIHeroCard: React.FC<AQIHeroCardProps> = ({ data, onNavigateTab, o
       </div>
 
       {gpsError && (
-        <div className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+        <div role="alert" className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
           {gpsError}
         </div>
       )}

@@ -98,7 +98,7 @@ export const SmogReportForm: React.FC<SmogReportFormProps> = ({ onSubmit, onCanc
           <select
             aria-label="Violation Category"
             value={category}
-            onChange={(e) => setCategory(e.target.value as any)}
+            onChange={(e) => setCategory(e.target.value as CommunityReport['category'])}
             className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-slate-900 cursor-pointer"
           >
             <option value="biomass_leaf_burning">Open Leaf / Garden Waste Burning</option>
@@ -113,7 +113,7 @@ export const SmogReportForm: React.FC<SmogReportFormProps> = ({ onSubmit, onCanc
           <select
             aria-label="Severity Level"
             value={severity}
-            onChange={(e) => setSeverity(e.target.value as any)}
+            onChange={(e) => setSeverity(e.target.value as CommunityReport['severity'])}
             className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-slate-900 cursor-pointer"
           >
             <option value="critical">Critical (Immediate smoke drifting into homes/schools)</option>

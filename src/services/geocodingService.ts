@@ -11,6 +11,16 @@ export interface GeocodingResult {
   typicalWinterPhenomenon: string
 }
 
+interface OpenMeteoGeocodingItem {
+  id?: number | string
+  name: string
+  admin1?: string
+  country?: string
+  country_code?: string
+  latitude: number
+  longitude: number
+}
+
 export async function searchGlobalLocations(query: string): Promise<LocationData[]> {
   const trimmed = query.trim()
   if (!trimmed || trimmed.length < 2) return PRESET_LOCATIONS
@@ -30,12 +40,12 @@ export async function searchGlobalLocations(query: string): Promise<LocationData
       return filterPresetLocations(trimmed)
     }
 
-    const data = await res.json()
+    const data: { results?: OpenMeteoGeocodingItem[] } = await res.json()
     if (!data.results || data.results.length === 0) {
       return filterPresetLocations(trimmed)
     }
 
-    return data.results.map((item: any, idx: number) => ({
+    return data.results.map((item, idx) => ({
       id: `custom-${item.id || idx}-${item.name.toLowerCase()}`,
       name: item.name,
       region: item.admin1 || item.country || 'Region',
