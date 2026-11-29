@@ -74,20 +74,24 @@ function sendJson(res, status, data) {
   res.end(JSON.stringify(data))
 }
 
-function createSmtpTransporter() {
+function createSmtpTransporter(overridePort, overrideSecure) {
   const user = process.env.SMTP_USER
   const pass = (process.env.SMTP_PASS || '').replace(/\s+/g, '')
   if (!user || !pass) {
     return null
   }
   const host = process.env.SMTP_HOST || 'smtp.gmail.com'
-  const port = parseInt(process.env.SMTP_PORT || '465', 10)
-  const secure = process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : port === 465
+  const port = overridePort ?? parseInt(process.env.SMTP_PORT || '465', 10)
+  const secure =
+    overrideSecure ?? (process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : port === 465)
 
   return nodemailer.createTransport({
     host,
     port,
     secure,
+    connectionTimeout: 7000,
+    greetingTimeout: 7000,
+    socketTimeout: 9000,
     auth: { user, pass },
   })
 }
@@ -122,8 +126,7 @@ async function handleSendOtp(req, res) {
     })
 
     const fromAddress = process.env.SMTP_FROM || `AirIQ <${process.env.SMTP_USER}>`
-
-    await transporter.sendMail({
+    const mailOptions = {
       from: fromAddress,
       to: email,
       subject: `${otp} is your AirIQ password reset code`,
@@ -139,12 +142,31 @@ async function handleSendOtp(req, res) {
           <p style="color:#64748b;font-size:12px;line-height:1.5;">This code expires in <strong>10 minutes</strong>. If you didn't request this, you can safely ignore this email.</p>
         </div>
       `,
-    })
+    }
+
+    try {
+      await transporter.sendMail(mailOptions)
+    } catch (primaryErr) {
+      const configuredPort = parseInt(process.env.SMTP_PORT || '465', 10)
+      const isConnErr = ['ETIMEDOUT', 'ESOCKET', 'ECONNREFUSED', 'ENETUNREACH'].includes(primaryErr?.code)
+      if (isConnErr && configuredPort === 465) {
+        // Fallback to port 587 STARTTLS if port 465 is blocked/timed out
+        const fallbackTransporter = createSmtpTransporter(587, false)
+        await fallbackTransporter.sendMail(mailOptions)
+      } else {
+        throw primaryErr
+      }
+    }
 
     return sendJson(res, 200, { ok: true, message: '6-digit OTP sent to your email.' })
   } catch (err) {
     console.error('[AirIQ SMTP Error]', err)
-    return sendJson(res, 500, { error: 'Failed to send OTP email. Check SMTP credentials and try again.' })
+    const isBlocked = ['ETIMEDOUT', 'ESOCKET', 'ECONNREFUSED', 'ENETUNREACH'].includes(err?.code)
+    return sendJson(res, 500, {
+      error: isBlocked
+        ? 'Email server connection timed out. Note: Render Free tier may block outbound SMTP ports (465/587). Use Direct Demo Login or an HTTPS email API.'
+        : 'Failed to send OTP email. Check SMTP credentials and try again.',
+    })
   }
 }
 

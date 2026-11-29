@@ -227,11 +227,25 @@ export async function sendPasswordResetOtp(email: string): Promise<string> {
     throw new Error('Please enter your email address.')
   }
 
-  const res = await fetch('/api/auth/send-otp', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: normalizedEmail }),
-  })
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), 16000)
+
+  let res: Response
+  try {
+    res = await fetch('/api/auth/send-otp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: normalizedEmail }),
+      signal: controller.signal,
+    })
+  } catch (err: any) {
+    if (err?.name === 'AbortError') {
+      throw new Error('Request timed out. The server may be waking up or SMTP ports are blocked on this host.')
+    }
+    throw new Error('Could not reach the email server. Please try again.')
+  } finally {
+    clearTimeout(timeoutId)
+  }
 
   const data = await res.json().catch(() => ({}))
   if (!res.ok) {
