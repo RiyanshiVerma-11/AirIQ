@@ -36,15 +36,15 @@ export const SustainableSwaps: React.FC<SustainableSwapsProps> = ({ profile }) =
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Open Modern Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-800/60 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-5">
         <div className="space-y-1 max-w-2xl">
           <div className="flex items-center gap-2">
-            <Flame className="w-5 h-5 text-emerald-400" />
-            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+            <Flame className="w-5 h-5 text-teal-600" />
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
               Sustainable Alternatives & Quantified Impact
             </h1>
           </div>
-          <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
             Transform daily winter routines into clean-air choices with clear scientific explanations and quantified health & emission savings.
           </p>
         </div>
@@ -69,8 +69,8 @@ export const SustainableSwaps: React.FC<SustainableSwapsProps> = ({ profile }) =
       {/* Sustainable Alternatives Catalog */}
       <div className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" />
+          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-teal-600" />
             <span>Curated Sustainable Alternatives Catalog</span>
           </h2>
 
@@ -86,10 +86,10 @@ export const SustainableSwaps: React.FC<SustainableSwapsProps> = ({ profile }) =
               <button
                 key={cat.id}
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-3 py-1 rounded-lg font-medium whitespace-nowrap transition-all cursor-pointer text-xs ${
+                className={`px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition-all cursor-pointer text-xs ${
                   selectedCategory === cat.id
-                    ? 'bg-cyan-600 text-white'
-                    : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800/60'
+                    ? 'bg-teal-600 text-white shadow-sm'
+                    : 'bg-white text-slate-600 hover:text-slate-900 border border-slate-200'
                 }`}
               >
                 {cat.label}

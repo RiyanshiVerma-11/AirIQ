@@ -53,10 +53,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   ]
 
   return (
-    <div className="min-h-screen bg-[#0b0f19] flex flex-col justify-between text-slate-100 p-3 sm:p-6 md:p-8 relative">
+    <div className="min-h-screen bg-slate-50 flex flex-col justify-between text-slate-900 p-3 sm:p-6 md:p-8 relative">
       {/* Background ambient lighting */}
-      <div className="absolute top-[-10%] left-[20%] w-[500px] h-[500px] rounded-full bg-cyan-600/10 blur-[130px] pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[20%] w-[500px] h-[500px] rounded-full bg-indigo-600/10 blur-[130px] pointer-events-none" />
+      <div className="absolute top-[-10%] left-[20%] w-[500px] h-[500px] rounded-full bg-cyan-300/20 blur-[130px] pointer-events-none" />
+      <div className="absolute bottom-[-10%] right-[20%] w-[500px] h-[500px] rounded-full bg-indigo-300/20 blur-[130px] pointer-events-none" />
 
       {/* Top Header & Progress Bar */}
       <header className="max-w-2xl w-full mx-auto space-y-3 z-10">
@@ -66,10 +66,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               <Wind className="w-4 h-4" />
             </div>
             <div>
-              <span className="text-base font-black text-white">
-                Air<span className="text-cyan-400">IQ</span> Setup
+              <span className="text-base font-black text-slate-900">
+                Air<span className="text-cyan-600">IQ</span> Setup
               </span>
-              <span className="text-xs text-slate-400 ml-2">
+              <span className="text-xs text-slate-500 ml-2">
                 for {userName || 'Guest User'}
               </span>
             </div>
@@ -78,7 +78,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
           {onSkip && !isLastStep && (
             <button
               onClick={onSkip}
-              className="text-xs font-semibold text-slate-400 hover:text-white px-3 py-1 rounded-lg border border-slate-800 bg-slate-900/50 cursor-pointer"
+              className="text-xs font-semibold text-slate-600 hover:text-slate-900 px-3 py-1 rounded-lg border border-slate-200 bg-white shadow-xs cursor-pointer"
             >
               Skip Setup
             </button>
@@ -87,15 +87,15 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
 
         {/* Duolingo-style Progress Bar */}
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] text-slate-400 font-semibold">
+          <div className="flex items-center justify-between text-[11px] text-slate-500 font-semibold">
             <span>
               Step {currentStepIndex + 1} of {totalSteps}: {stepTitles[currentStepIndex]}
             </span>
-            <span className="text-cyan-400 font-mono">{Math.round(progressPercent)}%</span>
+            <span className="text-cyan-600 font-mono">{Math.round(progressPercent)}%</span>
           </div>
-          <div className="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+          <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden border border-slate-300">
             <div
-              className="h-full bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-500 rounded-full transition-all duration-300 shadow-sm shadow-cyan-500/50"
+              className="h-full bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-500 rounded-full transition-all duration-300 shadow-sm shadow-cyan-500/30"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
@@ -104,7 +104,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
 
       {/* Main Step Body */}
       <main className="max-w-2xl w-full mx-auto my-auto py-6 z-10">
-        <div className="rounded-3xl bg-slate-950/80 border border-slate-800/80 p-5 sm:p-8 backdrop-blur-xl shadow-2xl">
+        <div className="rounded-3xl bg-white border border-slate-200 p-5 sm:p-8 shadow-xl">
           {currentStep === 'location' && (
             <StepLocation
               selectedLocation={activeLocation}
@@ -163,12 +163,12 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
       </main>
 
       {/* Navigation Footer Controls */}
-      <footer className="max-w-2xl w-full mx-auto flex items-center justify-between pt-4 pb-2 z-10 border-t border-slate-900">
+      <footer className="max-w-2xl w-full mx-auto flex items-center justify-between pt-4 pb-2 z-10 border-t border-slate-200">
         <button
           type="button"
           onClick={prevStep}
           disabled={isFirstStep}
-          className="px-4 py-2.5 rounded-xl border border-slate-800 bg-slate-900 text-xs font-semibold text-slate-300 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1.5 transition-all cursor-pointer"
+          className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:text-slate-900 disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back</span>

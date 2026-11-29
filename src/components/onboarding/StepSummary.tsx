@@ -52,14 +52,14 @@ export const StepSummary: React.FC<StepSummaryProps> = ({
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       <div className="text-center space-y-1.5">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/60 border border-emerald-800/60 text-xs font-semibold text-emerald-300">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600" />
           <span>Onboarding Complete</span>
         </div>
-        <h2 className="text-2xl sm:text-3xl font-black text-white">
+        <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
           Your CleanAir Defense Plan is Ready!
         </h2>
-        <p className="text-xs text-slate-400 max-w-md mx-auto">
+        <p className="text-xs text-slate-500 max-w-md mx-auto">
           Here is your personalized atmospheric and household profile, calibrated for {profile.location?.name || 'your city'}.
         </p>
       </div>
@@ -67,50 +67,50 @@ export const StepSummary: React.FC<StepSummaryProps> = ({
       {/* Summary Grid Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {/* Location & Atmosphere */}
-        <div className="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-white">
-            <Wind className="w-4 h-4 text-cyan-400" />
+        <div className="p-4 rounded-2xl bg-slate-50/70 border border-slate-200 space-y-2">
+          <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
+            <Wind className="w-4 h-4 text-cyan-600" />
             <span>Target Atmosphere</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="text-2xl">{profile.location?.flag || '🌐'}</span>
             <div>
-              <div className="text-sm font-black text-white">{profile.location?.name || 'Global Hotspot'}</div>
-              <div className="text-[10px] text-slate-400">
+              <div className="text-sm font-black text-slate-900">{profile.location?.name || 'Global Hotspot'}</div>
+              <div className="text-[10px] text-slate-500">
                 {profile.location?.region}, {profile.location?.country}
               </div>
             </div>
           </div>
-          <p className="text-[10px] text-slate-400 leading-tight pt-1 border-t border-slate-800/80">
+          <p className="text-[10px] text-slate-500 leading-tight pt-1 border-t border-slate-200">
             Real-time planetary boundary layer height & thermal inversion tracking active.
           </p>
         </div>
 
         {/* Household Demographics */}
-        <div className="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-white">
-            <Users className="w-4 h-4 text-blue-400" />
+        <div className="p-4 rounded-2xl bg-slate-50/70 border border-slate-200 space-y-2">
+          <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
+            <Users className="w-4 h-4 text-blue-600" />
             <span>Household Composition</span>
           </div>
-          <div className="text-sm font-black text-white">
+          <div className="text-sm font-black text-slate-900">
             {totalMembers} Total Members
           </div>
           <div className="flex flex-wrap gap-1.5 text-[10px]">
-            <span className="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">
+            <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
               {adultsCount} Adults
             </span>
             {childrenCount > 0 && (
-              <span className="px-2 py-0.5 rounded-md bg-amber-950/60 text-amber-300 border border-amber-800/50">
+              <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200">
                 {childrenCount} Children
               </span>
             )}
             {seniorsCount > 0 && (
-              <span className="px-2 py-0.5 rounded-md bg-purple-950/60 text-purple-300 border border-purple-800/50">
+              <span className="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200">
                 {seniorsCount} Seniors
               </span>
             )}
             {profile.health.hasPets && (
-              <span className="px-2 py-0.5 rounded-md bg-cyan-950/60 text-cyan-300 border border-cyan-800/50">
+              <span className="px-2 py-0.5 rounded-md bg-cyan-50 text-cyan-700 border border-cyan-200">
                 🐾 Pets Present
               </span>
             )}
@@ -118,48 +118,48 @@ export const StepSummary: React.FC<StepSummaryProps> = ({
         </div>
 
         {/* Clinical Sensitivity Tier */}
-        <div className="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-white">
-            <ShieldAlert className="w-4 h-4 text-rose-400" />
+        <div className="p-4 rounded-2xl bg-slate-50/70 border border-slate-200 space-y-2">
+          <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
+            <ShieldAlert className="w-4 h-4 text-rose-600" />
             <span>Clinical Sensitivity Shield</span>
           </div>
-          <div className="text-sm font-black text-white">
+          <div className="text-sm font-black text-slate-900">
             {activeSensitivities.length > 0 ? (
-              <span className="text-rose-300 font-bold">
+              <span className="text-rose-700 font-bold">
                 {activeSensitivities.length} High Sensitivity Flag(s)
               </span>
             ) : (
-              <span className="text-emerald-300 font-semibold">Standard Urban Baseline</span>
+              <span className="text-emerald-700 font-semibold">Standard Urban Baseline</span>
             )}
           </div>
-          <div className="text-[10px] text-slate-400 leading-tight">
+          <div className="text-[10px] text-slate-500 leading-tight">
             Alert trigger set to AQI {activeSensitivities.length > 0 ? '80' : '120'} (lowered for protective preventive care).
           </div>
         </div>
 
         {/* Daily Routine & Commute */}
-        <div className="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-white">
-            <Flame className="w-4 h-4 text-amber-400" />
+        <div className="p-4 rounded-2xl bg-slate-50/70 border border-slate-200 space-y-2">
+          <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
+            <Flame className="w-4 h-4 text-amber-600" />
             <span>Commute & Home Energy</span>
           </div>
-          <div className="text-xs font-bold text-slate-200">
+          <div className="text-xs font-bold text-slate-800">
             {profile.lifestyle.commuteMode.replace('_', ' ').toUpperCase()} • {profile.lifestyle.dailyCommuteKm} km daily
           </div>
-          <div className="text-[10px] text-slate-400 leading-tight">
+          <div className="text-[10px] text-slate-500 leading-tight">
             Departure: {profile.lifestyle.departureTime} • Floor Area: {profile.lifestyle.homeAreaSqFt} sq ft
           </div>
         </div>
       </div>
 
       {/* Auto-Tuned Aura AI Specialist Card */}
-      <div className="p-4 rounded-2xl bg-gradient-to-r from-blue-950/60 via-indigo-950/60 to-purple-950/60 border border-blue-800/50 space-y-2">
+      <div className="p-4 rounded-2xl bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 border border-blue-200 space-y-2">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs font-bold text-white">
-            <Bot className="w-4 h-4 text-cyan-400" />
+          <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
+            <Bot className="w-4 h-4 text-cyan-600" />
             <span>Auto-Configured Aura AI Specialist</span>
           </div>
-          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-cyan-900/60 text-cyan-300 border border-cyan-700/60">
+          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-700 border border-cyan-200">
             Tailored for {userName || 'You'}
           </span>
         </div>
@@ -169,9 +169,9 @@ export const StepSummary: React.FC<StepSummaryProps> = ({
             <Sparkles className="w-5 h-5 text-white" />
           </div>
           <div>
-            <div className="text-xs font-black text-white">{recommendedPersona.name}</div>
-            <div className="text-[10px] text-cyan-300">{recommendedPersona.role}</div>
-            <div className="text-[10px] text-slate-400 mt-0.5">{recommendedPersona.why}</div>
+            <div className="text-xs font-black text-slate-900">{recommendedPersona.name}</div>
+            <div className="text-[10px] text-cyan-700 font-semibold">{recommendedPersona.role}</div>
+            <div className="text-[10px] text-slate-600 mt-0.5">{recommendedPersona.why}</div>
           </div>
         </div>
       </div>
@@ -181,7 +181,7 @@ export const StepSummary: React.FC<StepSummaryProps> = ({
         <button
           type="button"
           onClick={onComplete}
-          className="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white font-black text-sm shadow-xl shadow-cyan-600/30 hover:scale-[1.01] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white font-black text-sm shadow-lg shadow-cyan-500/25 hover:scale-[1.01] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
         >
           <span>Launch AirIQ CleanAir Control Center</span>
           <ArrowRight className="w-4 h-4" />

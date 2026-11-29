@@ -51,13 +51,13 @@ export const IAQDecayCurve: React.FC<IAQDecayCurveProps> = ({
   const areaD = `${pathD} L ${getX(60)} ${getY(0)} L ${getX(0)} ${getY(0)} Z`
 
   return (
-    <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-3">
+    <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm space-y-3">
       <div className="flex items-center justify-between text-xs">
-        <span className="font-bold text-white flex items-center gap-1.5">
-          <Activity className="w-4 h-4 text-cyan-400" />
+        <span className="font-bold text-slate-900 flex items-center gap-1.5">
+          <Activity className="w-4 h-4 text-cyan-600" />
           60-Minute Dynamic Aerosol Decay Curve
         </span>
-        <span className="text-[11px] font-mono text-cyan-300">
+        <span className="text-[11px] font-mono text-cyan-700 font-semibold">
           t_90% = {result.minutesToCleanRoom90Pct} mins
         </span>
       </div>
@@ -73,29 +73,29 @@ export const IAQDecayCurve: React.FC<IAQDecayCurveProps> = ({
             y1={getY(15)}
             x2={svgWidth - padRight}
             y2={getY(15)}
-            stroke="#10b981"
+            stroke="#059669"
             strokeDasharray="4 4"
-            strokeOpacity="0.4"
+            strokeOpacity="0.5"
           />
           <text
             x={svgWidth - padRight}
             y={getY(15) - 4}
-            fill="#10b981"
+            fill="#059669"
             fontSize="9"
             textAnchor="end"
-            opacity="0.8"
+            fontWeight="bold"
           >
             WHO Safe Target (15 µg/m³)
           </text>
 
           {/* Area fill */}
-          <path d={areaD} fill="url(#decayGradient)" opacity="0.3" />
+          <path d={areaD} fill="url(#decayGradient)" opacity="0.25" />
 
           {/* Line curve */}
           <path
             d={pathD}
             fill="none"
-            stroke="#06b6d4"
+            stroke="#0891b2"
             strokeWidth="2.5"
             strokeLinecap="round"
           />
@@ -107,15 +107,16 @@ export const IAQDecayCurve: React.FC<IAQDecayCurveProps> = ({
                 cx={getX(pt.minute)}
                 cy={getY(pt.pm25)}
                 r="3.5"
-                fill="#06b6d4"
-                stroke="#0f172a"
+                fill="#0891b2"
+                stroke="#ffffff"
                 strokeWidth="1.5"
               />
               <text
                 x={getX(pt.minute)}
                 y={getY(pt.pm25) - 6}
-                fill="#cbd5e1"
+                fill="#334155"
                 fontSize="8"
+                fontWeight="bold"
                 textAnchor="middle"
               >
                 {pt.pm25}
@@ -129,14 +130,14 @@ export const IAQDecayCurve: React.FC<IAQDecayCurveProps> = ({
             y1={padTop + chartH}
             x2={svgWidth - padRight}
             y2={padTop + chartH}
-            stroke="#334155"
+            stroke="#cbd5e1"
           />
           <line
             x1={padLeft}
             y1={padTop}
             x2={padLeft}
             y2={padTop + chartH}
-            stroke="#334155"
+            stroke="#cbd5e1"
           />
 
           {/* X axis labels */}
@@ -154,29 +155,29 @@ export const IAQDecayCurve: React.FC<IAQDecayCurveProps> = ({
           ))}
 
           {/* Y axis labels */}
-          <text x={padLeft - 6} y={getY(c0)} fill="#f43f5e" fontSize="9" textAnchor="end">
+          <text x={padLeft - 6} y={getY(c0)} fill="#e11d48" fontSize="9" fontWeight="bold" textAnchor="end">
             {c0}
           </text>
-          <text x={padLeft - 6} y={getY(cEq)} fill="#06b6d4" fontSize="9" textAnchor="end">
+          <text x={padLeft - 6} y={getY(cEq)} fill="#0891b2" fontSize="9" fontWeight="bold" textAnchor="end">
             {cEq}
           </text>
 
           {/* Gradient definition */}
           <defs>
             <linearGradient id="decayGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.8" />
+              <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.6" />
               <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.0" />
             </linearGradient>
           </defs>
         </svg>
       </div>
 
-      <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-800/80">
+      <div className="flex items-center justify-between text-[11px] text-slate-600 pt-1 border-t border-slate-200">
         <span className="flex items-center gap-1">
-          <Clock className="w-3 h-3 text-cyan-400" />
+          <Clock className="w-3 h-3 text-cyan-600" />
           Purification speed: {result.airChangesPerHourACH} air changes/hr
         </span>
-        <span className="text-emerald-400 font-semibold">
+        <span className="text-emerald-700 font-semibold">
           Final Steady-State: {result.equilibriumIndoorPM25} µg/m³
         </span>
       </div>

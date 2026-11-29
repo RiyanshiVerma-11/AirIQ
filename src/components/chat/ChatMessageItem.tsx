@@ -20,7 +20,7 @@ function renderFormattedInlineText(text: string): React.ReactNode[] {
 
     if (part.startsWith('**') && part.endsWith('**') && part.length >= 4) {
       tokens.push(
-        <strong key={index} className="font-bold text-white">
+        <strong key={index} className="font-bold">
           {part.slice(2, -2)}
         </strong>
       )
@@ -28,14 +28,14 @@ function renderFormattedInlineText(text: string): React.ReactNode[] {
       tokens.push(
         <code
           key={index}
-          className="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800 text-cyan-300 font-mono text-[11px]"
+          className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-cyan-800 font-mono text-[11px]"
         >
           {part.slice(1, -1)}
         </code>
       )
     } else if (part.startsWith('*') && part.endsWith('*') && part.length >= 2) {
       tokens.push(
-        <em key={index} className="italic text-slate-300">
+        <em key={index} className="italic opacity-90">
           {part.slice(1, -1)}
         </em>
       )
@@ -59,7 +59,7 @@ function renderMarkdownContent(content: string): React.ReactNode {
         // Header 3: ### Title
         if (trimmed.startsWith('### ')) {
           return (
-            <h4 key={bIdx} className="text-sm font-bold text-cyan-300 pt-1">
+            <h4 key={bIdx} className="text-sm font-bold text-cyan-700 pt-1">
               {renderFormattedInlineText(trimmed.replace(/^###\s+/, ''))}
             </h4>
           )
@@ -68,7 +68,7 @@ function renderMarkdownContent(content: string): React.ReactNode {
         // Header 4: #### Title
         if (trimmed.startsWith('#### ')) {
           return (
-            <h5 key={bIdx} className="text-xs font-bold text-indigo-300 pt-0.5">
+            <h5 key={bIdx} className="text-xs font-bold text-indigo-700 pt-0.5">
               {renderFormattedInlineText(trimmed.replace(/^####\s+/, ''))}
             </h5>
           )
@@ -163,13 +163,13 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ message }) => 
       <div
         className={`rounded-2xl p-4 text-xs sm:text-sm leading-relaxed ${
           isUser
-            ? 'bg-gradient-to-r from-blue-600 to-cyan-600 text-white font-medium shadow-md shadow-blue-900/20'
-            : 'bg-slate-900/50 border border-slate-800/60 text-slate-200 shadow-md backdrop-blur-sm'
+            ? 'bg-gradient-to-r from-blue-600 to-cyan-600 text-white font-medium shadow-md shadow-blue-500/15'
+            : 'bg-white border border-slate-200 text-slate-800 shadow-sm'
         }`}
       >
         {renderMarkdownContent(message.content)}
 
-        <div className={`mt-2 text-[10px] text-right ${isUser ? 'text-blue-200' : 'text-slate-500'}`}>
+        <div className={`mt-2 text-[10px] text-right ${isUser ? 'text-blue-100' : 'text-slate-400'}`}>
           {message.timestamp}
         </div>
       </div>

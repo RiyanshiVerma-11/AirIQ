@@ -42,22 +42,22 @@ export const CommunityWatch: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Open Modern Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-800/60 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-5">
         <div className="space-y-1 max-w-2xl">
           <div className="flex items-center gap-2">
-            <Users className="w-5 h-5 text-cyan-400" />
-            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+            <Users className="w-5 h-5 text-rose-600" />
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
               Community Smog Watch & Action
             </h1>
           </div>
-          <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
             Crowdsource ground-level smog violations, join neighborhood clean-air pledges, and protect our shared airshed.
           </p>
         </div>
 
         <button
           onClick={() => setShowReportForm(!showReportForm)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-md shadow-rose-950/40 transition-colors self-start sm:self-auto cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-md shadow-rose-500/20 transition-colors self-start sm:self-auto cursor-pointer"
         >
           <PlusCircle className="w-4 h-4" />
           <span>{showReportForm ? 'Cancel Report' : 'Report Smog Source'}</span>
@@ -66,7 +66,7 @@ export const CommunityWatch: React.FC = () => {
 
       {/* New Report Form Popup/Panel */}
       {showReportForm && (
-        <div className="p-4 sm:p-5 rounded-2xl border border-rose-900/40 bg-slate-900/60">
+        <div className="p-4 sm:p-5 rounded-2xl border border-rose-200 bg-rose-50/40">
           <SmogReportForm
             onSubmit={(newReport) => {
               addReport(newReport)
@@ -81,8 +81,8 @@ export const CommunityWatch: React.FC = () => {
       <div className="space-y-3">
         <div className="flex items-center justify-between text-xs">
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-cyan-600" />
               <span>Active Neighborhood Clean Air Pledges</span>
             </h2>
             <p className="text-[11px] text-slate-500 mt-0.5">
@@ -106,8 +106,8 @@ export const CommunityWatch: React.FC = () => {
       <div className="space-y-3 pt-2">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-              <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+              <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />
               <span>Smog Hotspot & Open Burning Incident Watch</span>
             </h2>
             <p className="text-[11px] text-slate-500 mt-0.5">
@@ -125,7 +125,7 @@ export const CommunityWatch: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search reports by neighborhood, description, or reporter..."
-              className="w-full bg-slate-900/60 border border-slate-800/80 rounded-xl pl-9 pr-4 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+              className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-4 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-cyan-500 shadow-xs"
             />
           </div>
 
@@ -134,10 +134,10 @@ export const CommunityWatch: React.FC = () => {
               <button
                 key={cat.id}
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition-all cursor-pointer flex items-center gap-1 ${
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all cursor-pointer flex items-center gap-1 ${
                   selectedCategory === cat.id
-                    ? 'bg-rose-600 text-white'
-                    : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800/60'
+                    ? 'bg-rose-600 text-white shadow-xs'
+                    : 'bg-white text-slate-600 hover:text-slate-900 border border-slate-200'
                 }`}
               >
                 <span>{cat.icon}</span>

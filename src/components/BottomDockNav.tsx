@@ -1,7 +1,6 @@
 import React from 'react'
-import { Wind, Clock, Shield, Sparkles, Flame, Users, ClipboardCheck } from 'lucide-react'
+import { Wind, Clock, ShieldCheck, Sparkles, Flame, Users, ClipboardCheck } from 'lucide-react'
 import type { AirQualityData } from '../types'
-import { getCategoryBadgeColor } from '../services/airQualityService'
 
 interface BottomDockNavProps {
   activeTab: string
@@ -12,71 +11,67 @@ interface BottomDockNavProps {
 interface DockItem {
   id: string
   label: string
-  shortLabel: string
   icon: React.ComponentType<{ className?: string }>
   isCenterpiece?: boolean
-  badgeCount?: number
+  activeColor: string
 }
 
 export const BottomDockNav: React.FC<BottomDockNavProps> = ({
   activeTab,
   onSelectTab,
-  airQualityData,
 }) => {
-  const badgeStyle = airQualityData ? getCategoryBadgeColor(airQualityData.category) : null
-
   const dockItems: DockItem[] = [
     {
       id: 'dashboard',
-      label: 'Smog Radar',
-      shortLabel: 'Radar',
+      label: 'Radar',
       icon: Wind,
+      activeColor: 'text-sky-600',
     },
     {
       id: 'routine',
       label: 'Routine',
-      shortLabel: 'Routine',
       icon: Clock,
+      activeColor: 'text-emerald-600',
     },
     {
       id: 'iaq-lab',
       label: 'IAQ Lab',
-      shortLabel: 'IAQ Lab',
-      icon: Shield,
+      icon: ShieldCheck,
+      activeColor: 'text-violet-600',
     },
     {
       id: 'aura-ai',
       label: 'Aura AI',
-      shortLabel: 'Aura AI',
       icon: Sparkles,
       isCenterpiece: true,
+      activeColor: 'text-white',
     },
     {
       id: 'swaps',
       label: 'Swaps',
-      shortLabel: 'Swaps',
       icon: Flame,
+      activeColor: 'text-amber-600',
     },
     {
       id: 'community',
       label: 'Watch',
-      shortLabel: 'Watch',
       icon: Users,
+      activeColor: 'text-rose-600',
     },
     {
       id: 'action-plan',
       label: 'Plan',
-      shortLabel: 'Plan',
       icon: ClipboardCheck,
+      activeColor: 'text-teal-600',
     },
   ]
 
   return (
     <nav
-      aria-label="Mobile Bottom Navigation Dock"
-      className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-slate-950/92 backdrop-blur-xl border-t border-slate-800/90 shadow-[0_-8px_32px_rgba(0,0,0,0.6)] px-1 pt-1.5 pb-safe select-none"
+      aria-label="Mobile Bottom Navigation Bar"
+      className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-white/95 backdrop-blur-xl border-t border-slate-200/90 shadow-[0_-4px_24px_rgba(0,0,0,0.06)] px-1.5 pt-1 pb-safe select-none"
     >
-      <div className="flex items-center justify-around max-w-lg mx-auto">
+      <div className="flex items-center justify-around max-w-md mx-auto relative">
         {dockItems.map((item) => {
           const Icon = item.icon
           const isActive = activeTab === item.id
@@ -86,28 +81,20 @@ export const BottomDockNav: React.FC<BottomDockNavProps> = ({
               <button
                 key={item.id}
                 onClick={() => onSelectTab(item.id)}
-                className="relative -top-3.5 flex flex-col items-center group cursor-pointer focus:outline-none"
+                className="relative -top-3 flex flex-col items-center group cursor-pointer focus:outline-none"
                 aria-label={item.label}
               >
                 <div
-                  className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-200 shadow-lg ${
+                  className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 shadow-md ${
                     isActive
-                      ? 'bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 text-white scale-110 shadow-cyan-500/40 ring-2 ring-cyan-400'
-                      : 'bg-gradient-to-tr from-slate-900 to-slate-800 text-cyan-300 border border-slate-700 shadow-slate-950/80 group-hover:scale-105 group-hover:text-white'
+                      ? 'bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 text-white scale-110 shadow-blue-500/30 ring-2 ring-white'
+                      : 'bg-gradient-to-tr from-cyan-600 to-indigo-600 text-white shadow-blue-600/20 group-hover:scale-105'
                   }`}
                 >
-                  <Sparkles className="w-6 h-6 animate-pulse" />
-                  <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-cyan-400"></span>
-                  </span>
+                  <Sparkles className="w-5 h-5 animate-pulse" />
                 </div>
-                <span
-                  className={`text-[10px] font-bold mt-1 tracking-tight transition-colors ${
-                    isActive ? 'text-cyan-300' : 'text-slate-400 group-hover:text-slate-200'
-                  }`}
-                >
-                  {item.shortLabel}
+                <span className="text-[10px] font-black text-indigo-700 mt-1">
+                  {item.label}
                 </span>
               </button>
             )
@@ -117,39 +104,28 @@ export const BottomDockNav: React.FC<BottomDockNavProps> = ({
             <button
               key={item.id}
               onClick={() => onSelectTab(item.id)}
-              className="flex-1 py-1 flex flex-col items-center justify-center relative group cursor-pointer focus:outline-none"
-              aria-label={item.label}
+              className={`flex-1 py-1.5 flex flex-col items-center justify-center transition-all cursor-pointer rounded-xl ${
+                isActive ? 'text-slate-900' : 'text-slate-600 hover:text-slate-700'
+              }`}
             >
               <div
-                className={`relative p-1.5 rounded-xl transition-all duration-150 ${
-                  isActive
-                    ? 'bg-cyan-500/15 text-cyan-300 scale-105'
-                    : 'text-slate-400 group-hover:text-slate-200 group-active:scale-95'
+                className={`p-1 rounded-lg transition-colors ${
+                  isActive ? 'bg-slate-100' : 'bg-transparent'
                 }`}
               >
-                <Icon className="w-5 h-5" />
-
-                {/* Live AQI indicator badge for radar */}
-                {item.id === 'dashboard' && badgeStyle && (
-                  <span
-                    className="absolute top-1 right-1 w-2 h-2 rounded-full border border-slate-950"
-                    style={{ backgroundColor: badgeStyle.hex }}
-                  />
-                )}
+                <Icon
+                  className={`w-4 h-4 transition-transform ${
+                    isActive ? `${item.activeColor} scale-110` : 'text-slate-600'
+                  }`}
+                />
               </div>
-
               <span
-                className={`text-[10px] font-medium tracking-tight mt-0.5 transition-colors leading-none ${
-                  isActive ? 'text-cyan-300 font-bold' : 'text-slate-400 group-hover:text-slate-300'
+                className={`text-[9px] tracking-tight leading-tight mt-0.5 font-medium ${
+                  isActive ? `${item.activeColor} font-bold` : 'text-slate-600'
                 }`}
               >
-                {item.shortLabel}
+                {item.label}
               </span>
-
-              {/* Active glow indicator pill */}
-              {isActive && (
-                <span className="w-4 h-0.5 rounded-full bg-cyan-400 mt-1 shadow-sm shadow-cyan-400" />
-              )}
             </button>
           )
         })}

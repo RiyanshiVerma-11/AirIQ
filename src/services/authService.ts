@@ -125,7 +125,22 @@ export async function signIn(
 ): Promise<UserAccount> {
   const users = getUsers()
   const normalizedEmail = email.toLowerCase().trim()
-  const user = users.find((u) => u.email === normalizedEmail)
+  let user = users.find((u) => u.email === normalizedEmail)
+
+  // Auto-provision the built-in demo account on fresh browsers / live deployments
+  if (!user && normalizedEmail === 'demo.family@airiq.org' && password === 'cleanair2024') {
+    const hash = await hashPassword(password)
+    const demoUser: StoredUser = {
+      id: 'user_demo_family',
+      name: 'Demo Family',
+      email: 'demo.family@airiq.org',
+      passwordHash: hash,
+      createdAt: new Date().toISOString(),
+    }
+    users.push(demoUser)
+    saveUsers(users)
+    user = demoUser
+  }
 
   if (!user) {
     throw new Error('No account found with this email. Create a new account?')

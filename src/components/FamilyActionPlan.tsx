@@ -24,22 +24,22 @@ export const FamilyActionPlan: React.FC<FamilyActionPlanProps> = ({
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Open Modern Header & Print Trigger */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-800/60 pb-5 print:hidden">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-5 print:hidden">
         <div className="space-y-1 max-w-2xl">
           <div className="flex items-center gap-2">
-            <Printer className="w-5 h-5 text-cyan-400" />
-            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+            <Printer className="w-5 h-5 text-indigo-600" />
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
               Family Smog Defense Action Plan
             </h1>
           </div>
-          <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
             One-page protocol sheet ready to print and post on the refrigerator or family noticeboard during severe smog episodes.
           </p>
         </div>
 
         <button
           onClick={handlePrint}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold shadow-md shadow-cyan-950/40 transition-all self-start sm:self-auto cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md shadow-indigo-500/20 transition-all self-start sm:self-auto cursor-pointer"
         >
           <Printer className="w-4 h-4" />
           <span>Print / Save as PDF</span>
@@ -47,22 +47,22 @@ export const FamilyActionPlan: React.FC<FamilyActionPlanProps> = ({
       </div>
 
       {/* Printable Sheet Container */}
-      <div className="rounded-2xl border border-slate-800/60 bg-slate-900/30 p-5 sm:p-7 space-y-6 text-slate-200 print:border-none print:p-0 print:text-black print:bg-white">
+      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5 sm:p-7 space-y-6 text-slate-800 print:border-none print:p-0 print:text-black print:bg-white">
         {/* Header Section */}
-        <div className="border-b border-slate-800/60 print:border-black pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="border-b border-slate-200 print:border-black pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div className="text-[10px] uppercase font-extrabold tracking-widest text-cyan-400 print:text-blue-700">
+            <div className="text-[10px] uppercase font-extrabold tracking-widest text-indigo-600 print:text-blue-700">
               AirIQ Urban CleanAir Protocol
             </div>
-            <h2 className="text-xl sm:text-2xl font-black text-white print:text-black tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-black text-slate-900 print:text-black tracking-tight">
               Household Winter Smog Action Plan
             </h2>
-            <div className="text-xs text-slate-400 print:text-gray-600 mt-1">
-              Location: <strong className="text-slate-200 print:text-black">{airQualityData.location.name}</strong> ({airQualityData.location.country}) | AQI: <strong className="text-slate-200 print:text-black">{airQualityData.aqi} ({airQualityData.category})</strong>
+            <div className="text-xs text-slate-600 print:text-gray-600 mt-1">
+              Location: <strong className="text-slate-900 print:text-black">{airQualityData.location.name}</strong> ({airQualityData.location.country}) | AQI: <strong className="text-slate-900 print:text-black">{airQualityData.aqi} ({airQualityData.category})</strong>
             </div>
           </div>
 
-          <div className="text-left sm:text-right text-xs text-slate-400 print:text-gray-600">
+          <div className="text-left sm:text-right text-xs text-slate-600 print:text-gray-600">
             <div>Household: {profile.adults} Adults, {profile.children} Kids, {profile.seniors} Seniors</div>
             <div>Asthma/Respiratory: {profile.hasAsthmaOrCOPD ? '⚠️ ACTIVE SHIELD' : 'None Reported'}</div>
             <div className="font-mono text-[11px] mt-0.5">Generated: {generationDate}</div>
@@ -120,14 +120,14 @@ export const FamilyActionPlan: React.FC<FamilyActionPlanProps> = ({
         </div>
 
         {/* Readiness Checklist */}
-        <div className="p-4 rounded-xl border border-slate-800/60 print:border-gray-400 bg-slate-950/40 print:bg-white space-y-2">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 print:text-black">
+        <div className="p-4 rounded-xl border border-slate-200 print:border-gray-400 bg-slate-50 print:bg-white space-y-2">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 print:text-black">
             Household Readiness Checklist
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
             {routine.emergencyChecklist.map((item, idx) => (
-              <div key={idx} className="flex items-center gap-2 text-slate-300 print:text-black">
-                <span className="w-3.5 h-3.5 border border-slate-600 print:border-black rounded shrink-0 inline-block" />
+              <div key={idx} className="flex items-center gap-2 text-slate-700 print:text-black">
+                <span className="w-3.5 h-3.5 border border-slate-400 print:border-black rounded shrink-0 inline-block bg-white" />
                 <span>{item}</span>
               </div>
             ))}

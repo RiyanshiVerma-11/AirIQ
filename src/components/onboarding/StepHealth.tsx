@@ -27,7 +27,7 @@ export const StepHealth: React.FC<StepHealthProps> = ({ health, onChangeHealth }
       key: 'hasAsthmaOrCOPD',
       title: 'Asthma, Wheezing, or COPD',
       icon: Activity,
-      color: 'text-rose-400 bg-rose-950/60 border-rose-800/60',
+      color: 'text-rose-600 bg-rose-50 border-rose-200',
       example: 'Example: Daily inhaler use, nighttime coughing or shortness of breath on smoggy winter evenings.',
       scienceWhy: 'PM2.5 particles <2.5µm bypass upper nasal filters and penetrate into bronchioles, triggering rapid spasms.',
     },
@@ -35,7 +35,7 @@ export const StepHealth: React.FC<StepHealthProps> = ({ health, onChangeHealth }
       key: 'hasHeartCondition',
       title: 'Cardiovascular / Heart History',
       icon: Heart,
-      color: 'text-amber-400 bg-amber-950/60 border-amber-800/60',
+      color: 'text-amber-600 bg-amber-50 border-amber-200',
       example: 'Example: Hypertension, prior stent/bypass, or palpitations during cold morning walks.',
       scienceWhy: 'Nocturnal thermal inversions cause cold morning vasoconstriction; ultrafine particulates trigger systemic vascular inflammation.',
     },
@@ -43,7 +43,7 @@ export const StepHealth: React.FC<StepHealthProps> = ({ health, onChangeHealth }
       key: 'isPregnant',
       title: 'Pregnancy / Expecting Mother',
       icon: Stethoscope,
-      color: 'text-purple-400 bg-purple-950/60 border-purple-800/60',
+      color: 'text-purple-600 bg-purple-50 border-purple-200',
       example: 'Example: 1st, 2nd, or 3rd trimester expecting mother in the household.',
       scienceWhy: 'Ultrafine combustion nanoparticles cross maternal-fetal placental barriers. Strict indoor CADR protection is prioritized.',
     },
@@ -51,7 +51,7 @@ export const StepHealth: React.FC<StepHealthProps> = ({ health, onChangeHealth }
       key: 'hasAllergies',
       title: 'Dust, PM2.5, or Pollen Allergy',
       icon: Sparkles,
-      color: 'text-cyan-400 bg-cyan-950/60 border-cyan-800/60',
+      color: 'text-cyan-600 bg-cyan-50 border-cyan-200',
       example: 'Example: Morning sneezing attacks, itchy burning eyes, dry throat irritation in winter haze.',
       scienceWhy: 'Aerosolized sulfate and polycyclic aromatic hydrocarbons trigger histamine cascades in mucous membranes.',
     },
@@ -60,12 +60,12 @@ export const StepHealth: React.FC<StepHealthProps> = ({ health, onChangeHealth }
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       <div className="space-y-1">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-950/60 border border-cyan-800/60 text-[11px] font-semibold text-cyan-300">
-          <ShieldAlert className="w-3.5 h-3.5 text-cyan-400" />
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-50 border border-cyan-200 text-[11px] font-semibold text-cyan-700">
+          <ShieldAlert className="w-3.5 h-3.5 text-cyan-600" />
           <span>Step 3: Clinical & Respiratory Sensitivities</span>
         </div>
-        <h2 className="text-xl sm:text-2xl font-black text-white">Any sensitive health conditions?</h2>
-        <p className="text-xs text-slate-400 leading-relaxed">
+        <h2 className="text-xl sm:text-2xl font-black text-slate-900">Any sensitive health conditions?</h2>
+        <p className="text-xs text-slate-500 leading-relaxed">
           Select any conditions present in your household. AirIQ will automatically lower alert thresholds and schedule precautionary medication reminders.
         </p>
       </div>
@@ -83,8 +83,8 @@ export const StepHealth: React.FC<StepHealthProps> = ({ health, onChangeHealth }
               onClick={() => toggleFlag(cond.key)}
               className={`w-full p-4 rounded-2xl border text-left transition-all cursor-pointer flex items-start justify-between gap-3 ${
                 isSelected
-                  ? 'bg-slate-900/90 border-cyan-500 shadow-md shadow-cyan-950/40'
-                  : 'bg-slate-900/60 border-slate-800 hover:bg-slate-850 hover:border-slate-700'
+                  ? 'bg-cyan-50/60 border-cyan-500 shadow-sm ring-1 ring-cyan-500/20'
+                  : 'bg-slate-50/70 border-slate-200 hover:bg-slate-100/80 hover:border-slate-300'
               }`}
             >
               <div className="flex items-start gap-3">
@@ -92,16 +92,16 @@ export const StepHealth: React.FC<StepHealthProps> = ({ health, onChangeHealth }
                   <Icon className="w-4 h-4" />
                 </div>
                 <div className="space-y-1">
-                  <div className="text-xs font-bold text-white flex items-center gap-2">
+                  <div className="text-xs font-bold text-slate-900 flex items-center gap-2">
                     <span>{cond.title}</span>
                     {isSelected && (
-                      <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300">
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-100 text-cyan-800">
                         Active Shield
                       </span>
                     )}
                   </div>
-                  <div className="text-[11px] text-slate-400 leading-snug">
-                    <span className="text-cyan-400 font-semibold">{cond.example.split(':')[0]}:</span>{' '}
+                  <div className="text-[11px] text-slate-600 leading-snug">
+                    <span className="text-cyan-700 font-semibold">{cond.example.split(':')[0]}:</span>{' '}
                     {cond.example.split(':')[1]}
                   </div>
                   <div className="text-[10px] text-slate-500 italic">
@@ -113,8 +113,8 @@ export const StepHealth: React.FC<StepHealthProps> = ({ health, onChangeHealth }
               <div
                 className={`w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition-colors ${
                   isSelected
-                    ? 'bg-cyan-500 border-cyan-400 text-slate-950'
-                    : 'border-slate-700 bg-slate-800 text-transparent'
+                    ? 'bg-cyan-600 border-cyan-500 text-white'
+                    : 'border-slate-300 bg-white text-transparent'
                 }`}
               >
                 <Check className="w-3.5 h-3.5 stroke-[3]" />
@@ -125,8 +125,8 @@ export const StepHealth: React.FC<StepHealthProps> = ({ health, onChangeHealth }
       </div>
 
       {/* Privacy Guarantee Note */}
-      <div className="p-3.5 rounded-2xl bg-emerald-950/30 border border-emerald-800/40 flex items-center gap-2.5 text-xs text-emerald-300">
-        <Lock className="w-4 h-4 text-emerald-400 shrink-0" />
+      <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-2.5 text-xs text-emerald-800">
+        <Lock className="w-4 h-4 text-emerald-600 shrink-0" />
         <span className="text-[11px] leading-snug">
           <strong>Zero Health Data Leakage:</strong> Your respiratory conditions are processed strictly within your local browser sandbox to adjust diurnal alert curves and are never sold or transmitted to third parties.
         </span>

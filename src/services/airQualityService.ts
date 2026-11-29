@@ -27,20 +27,20 @@ export function getCategoryBadgeColor(category: AirQualityCategory): {
 } {
   switch (category) {
     case 'Good':
-      return { bg: 'bg-emerald-950/40', text: 'text-emerald-400', border: 'border-emerald-500/40', hex: '#10b981' }
+      return { bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200', hex: '#059669' }
     case 'Moderate':
-      return { bg: 'bg-yellow-950/40', text: 'text-yellow-400', border: 'border-yellow-500/40', hex: '#eab308' }
+      return { bg: 'bg-amber-50', text: 'text-amber-800', border: 'border-amber-200', hex: '#d97706' }
     case 'Unhealthy for Sensitive Groups':
-      return { bg: 'bg-amber-950/40', text: 'text-amber-400', border: 'border-amber-500/40', hex: '#f59e0b' }
+      return { bg: 'bg-orange-50', text: 'text-orange-800', border: 'border-orange-200', hex: '#ea580c' }
     case 'Unhealthy':
-      return { bg: 'bg-orange-950/40', text: 'text-orange-400', border: 'border-orange-500/40', hex: '#f97316' }
+      return { bg: 'bg-rose-50', text: 'text-rose-700', border: 'border-rose-200', hex: '#e11d48' }
     case 'Very Unhealthy':
-      return { bg: 'bg-purple-950/40', text: 'text-purple-400', border: 'border-purple-500/40', hex: '#a855f7' }
+      return { bg: 'bg-purple-50', text: 'text-purple-800', border: 'border-purple-200', hex: '#9333ea' }
     case 'Hazardous':
-      return { bg: 'bg-rose-950/50', text: 'text-rose-400', border: 'border-rose-500/50', hex: '#f43f5e' }
+      return { bg: 'bg-rose-100', text: 'text-rose-900', border: 'border-rose-300', hex: '#be123c' }
     case 'Severe Emergency':
     default:
-      return { bg: 'bg-red-950/80', text: 'text-red-300', border: 'border-red-600/80', hex: '#dc2626' }
+      return { bg: 'bg-red-100', text: 'text-red-950', border: 'border-red-300', hex: '#991b1b' }
   }
 }
 

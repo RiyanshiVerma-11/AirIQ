@@ -57,7 +57,7 @@ export const AuraAIChat: React.FC<AuraAIChatProps> = ({
   onKeyUpdated,
 }) => {
   const [inputText, setInputText] = useState('')
-  const messagesEndRef = useRef<HTMLDivElement>(null)
+  const feedRef = useRef<HTMLDivElement>(null)
 
   const {
     messages,
@@ -75,7 +75,9 @@ export const AuraAIChat: React.FC<AuraAIChatProps> = ({
   } = useGeminiChat(airQualityData, profile)
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+    if (messages.length > 1 || isLoading) {
+      feedRef.current?.scrollTo({ top: feedRef.current.scrollHeight, behavior: 'smooth' })
+    }
   }, [messages, isLoading])
 
   const handleSend = (text?: string) => {
@@ -98,26 +100,26 @@ export const AuraAIChat: React.FC<AuraAIChatProps> = ({
   return (
     <div className="space-y-4 animate-in fade-in duration-200">
       {/* Open Modern Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-slate-800/60 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-slate-200 pb-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-cyan-400" />
-            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+            <Sparkles className="w-5 h-5 text-violet-600" />
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
               Aura CleanAir AI Assistant
             </h1>
           </div>
-          <p className="text-xs sm:text-sm text-slate-400">
-            Real-time atmospheric intelligence for <strong className="text-slate-200">{airQualityData.location.name}</strong> (AQI {airQualityData.aqi}) tailored to your household.
+          <p className="text-xs sm:text-sm text-slate-600">
+            Real-time atmospheric intelligence for <strong className="text-slate-900">{airQualityData.location.name}</strong> (AQI {airQualityData.aqi}) tailored to your household.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-[10px] px-2.5 py-1 rounded-full font-semibold uppercase bg-slate-900/60 text-cyan-300 border border-slate-800/80">
+          <span className="text-[10px] px-2.5 py-1 rounded-full font-semibold uppercase bg-violet-50 text-violet-700 border border-violet-200">
             {hasApiKey ? 'Gemini 2.0 Live' : 'Atmospheric Engine'}
           </span>
           <button
             onClick={clearMessages}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-colors text-xs flex items-center gap-1 cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors text-xs flex items-center gap-1 cursor-pointer"
             title="Reset conversation"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -127,10 +129,10 @@ export const AuraAIChat: React.FC<AuraAIChatProps> = ({
       </div>
 
       {/* Modern Edge-to-Edge Chat Space */}
-      <div className="rounded-2xl border border-slate-800/60 bg-slate-900/30 flex flex-col h-[calc(100dvh-13rem)] min-h-[480px] md:h-[680px] overflow-hidden">
+      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm flex flex-col h-[calc(100dvh-13rem)] min-h-[480px] md:h-[680px] overflow-hidden">
         {/* Persona Selector Chips */}
-        <div className="px-4 py-2.5 border-b border-slate-800/60 bg-slate-950/40 flex items-center gap-1.5 overflow-x-auto scrollbar-thin">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0 mr-1">Lens:</span>
+        <div className="px-4 py-2.5 border-b border-slate-200 bg-slate-50/80 flex items-center gap-1.5 overflow-x-auto scrollbar-thin">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 shrink-0 mr-1">Lens:</span>
           {AURA_PERSONAS.map((p) => {
             const isSelected = activePersona === p.id
             return (
@@ -139,8 +141,8 @@ export const AuraAIChat: React.FC<AuraAIChatProps> = ({
                 onClick={() => setActivePersona(p.id)}
                 className={`px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer border ${
                   isSelected
-                    ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/50 shadow-sm shadow-cyan-500/20'
-                    : 'bg-slate-900/40 text-slate-400 border-slate-800/60 hover:bg-slate-800 hover:text-slate-200'
+                    ? 'bg-violet-50 text-violet-700 border-violet-300 shadow-xs'
+                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
                 }`}
                 title={p.subtitle}
               >
@@ -152,7 +154,7 @@ export const AuraAIChat: React.FC<AuraAIChatProps> = ({
         </div>
 
         {/* Message History Feed */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+        <div ref={feedRef} className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-slate-50/40">
           {messages.map((msg) => (
             <ChatMessageItem key={msg.id} message={msg} />
           ))}
@@ -163,18 +165,16 @@ export const AuraAIChat: React.FC<AuraAIChatProps> = ({
               <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-cyan-600 to-indigo-600 flex items-center justify-center shrink-0 text-white">
                 <Sparkles className="w-3.5 h-3.5 animate-spin" />
               </div>
-              <div className="rounded-2xl p-3.5 bg-slate-950 border border-slate-800 text-slate-300 text-xs flex items-center gap-2">
+              <div className="rounded-2xl p-3.5 bg-white border border-slate-200 text-slate-600 text-xs flex items-center gap-2 shadow-xs">
                 <div className="flex gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-bounce" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-bounce delay-150" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-bounce delay-300" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 animate-bounce" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 animate-bounce delay-150" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 animate-bounce delay-300" />
                 </div>
                 <span>Aura is calculating atmospheric & respiratory recommendations...</span>
               </div>
             </div>
           )}
-
-          <div ref={messagesEndRef} />
         </div>
 
         {/* Suggested Quick Prompts */}
@@ -184,7 +184,7 @@ export const AuraAIChat: React.FC<AuraAIChatProps> = ({
         />
 
         {/* Message Input Box */}
-        <div className="p-3 sm:p-3.5 border-t border-slate-800/60 bg-slate-950/60">
+        <div className="p-3 sm:p-3.5 border-t border-slate-200 bg-white">
           <form
             onSubmit={(e) => {
               e.preventDefault()
@@ -197,7 +197,7 @@ export const AuraAIChat: React.FC<AuraAIChatProps> = ({
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               placeholder="Ask Aura about severe smog protection, IAQ hacks, or routines..."
-              className="flex-1 bg-slate-900 border border-slate-700/80 rounded-xl px-4 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+              className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-cyan-500 focus:bg-white transition-colors"
             />
             <button
               type="submit"

@@ -16,24 +16,24 @@ export const PlanQuadrantCard: React.FC<PlanQuadrantCardProps> = ({
 }) => {
   const colorMap = {
     rose: {
-      border: 'border-rose-900/30',
-      titleColor: 'text-rose-400 print:text-red-700',
-      bg: 'bg-rose-950/10',
+      border: 'border-rose-200',
+      titleColor: 'text-rose-700 print:text-red-700',
+      bg: 'bg-rose-50/70',
     },
     cyan: {
-      border: 'border-cyan-900/30',
-      titleColor: 'text-cyan-400 print:text-blue-700',
-      bg: 'bg-cyan-950/10',
+      border: 'border-cyan-200',
+      titleColor: 'text-cyan-700 print:text-blue-700',
+      bg: 'bg-cyan-50/70',
     },
     amber: {
-      border: 'border-amber-900/30',
-      titleColor: 'text-amber-400 print:text-amber-800',
-      bg: 'bg-amber-950/10',
+      border: 'border-amber-200',
+      titleColor: 'text-amber-700 print:text-amber-800',
+      bg: 'bg-amber-50/70',
     },
     emerald: {
-      border: 'border-emerald-900/30',
-      titleColor: 'text-emerald-400 print:text-emerald-800',
-      bg: 'bg-emerald-950/10',
+      border: 'border-emerald-200',
+      titleColor: 'text-emerald-700 print:text-emerald-800',
+      bg: 'bg-emerald-50/70',
     },
   }
 
@@ -49,7 +49,7 @@ export const PlanQuadrantCard: React.FC<PlanQuadrantCardProps> = ({
         <Icon className="w-4 h-4" />
         {title}
       </h3>
-      <ul className="text-xs space-y-1.5 list-disc list-inside text-slate-300 print:text-black">
+      <ul className="text-xs space-y-1.5 list-disc list-inside text-slate-700 print:text-black">
         {items.map((item, idx) => (
           <li key={idx} className="leading-relaxed">{item}</li>
         ))}
