@@ -12,26 +12,26 @@ export const PhysiologicalExposureCard: React.FC<PhysiologicalExposureCardProps>
       <div className="flex items-center justify-between text-xs">
         <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
           <Cigarette className="w-4 h-4 text-rose-600" />
-          <span>Real-World Lung Impact & Atmospheric Trap</span>
+          <span>How Today&apos;s Air Affects Your Body</span>
         </h2>
-        <span className="text-[11px] text-slate-400 font-medium">Physiological equivalent for an active adult</span>
+        <span className="text-[11px] text-slate-400 font-medium">Based on a normal adult breathing outside</span>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-1">
         {/* 1. Cigarette Equivalence */}
-        <div className="p-4 rounded-2xl bg-white border border-rose-200/90 shadow-2xs space-y-2.5">
+        <div className="pl-4 border-l-4 border-rose-500 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-rose-600 flex items-center gap-1.5">
               <Cigarette className="w-3.5 h-3.5" />
-              Outdoor Smoke Stress
+              Daily Smoke Equivalent
             </span>
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-bold border border-rose-200">
-              Toxic Equivalence
+            <span className="text-[10px] text-rose-700 font-bold">
+              Like Smoking
             </span>
           </div>
 
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl sm:text-4xl font-black text-rose-600">
+            <span className="text-4xl sm:text-5xl font-black text-rose-600">
               ~{data.cigarettesEquivalent}
             </span>
             <span className="text-xs text-slate-500 font-medium">cigarettes / day</span>
@@ -51,72 +51,72 @@ export const PhysiologicalExposureCard: React.FC<PhysiologicalExposureCardProps>
           </div>
 
           <p className="text-xs text-slate-700 leading-snug">
-            Breathing today's smog all day puts the same stress on your lungs as passively smoking{' '}
+            Breathing today's smog all day puts the same stress on your lungs as smoking{' '}
             <strong className="text-rose-700">{data.cigarettesEquivalent}</strong> cigarettes.
           </p>
 
-          <div className="text-[11px] text-emerald-800 bg-emerald-50/80 p-2 rounded-xl border border-emerald-200/80">
-            💡 <strong>Indoor sanctuary:</strong> With closed windows and an air purifier, this drops to <strong>&lt;1 cigarette</strong>.
-          </div>
+          <p className="text-[11px] text-emerald-700 font-medium">
+            💡 <strong>Indoors tip:</strong> Closing windows and running an air purifier drops this to <strong>&lt;1 cigarette</strong>.
+          </p>
         </div>
 
         {/* 2. Deep Lung Retained Dust */}
-        <div className="p-4 rounded-2xl bg-white border border-indigo-200/90 shadow-2xs space-y-2.5">
+        <div className="pl-4 border-l-4 border-indigo-500 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 flex items-center gap-1.5">
               <Shield className="w-3.5 h-3.5" />
-              Lower Airway Inhalation
+              Dust You Breathe In
             </span>
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-bold border border-indigo-200">
-              Micro-Soot
+            <span className="text-[10px] text-indigo-700 font-bold">
+              Tiny Dust
             </span>
           </div>
 
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl sm:text-4xl font-black text-indigo-600">
+            <span className="text-4xl sm:text-5xl font-black text-indigo-600">
               {data.lungParticulateRetentionMgPerDay} mg
             </span>
-            <span className="text-xs text-slate-500 font-medium">toxic dust / day</span>
+            <span className="text-xs text-slate-500 font-medium">dust / day</span>
           </div>
 
           <p className="text-xs text-slate-700 leading-snug">
-            Microscopic soot smaller than 2.5 micrometers deposits deep in alveolar gas-exchange tissues.
+            Tiny dust particles smaller than 2.5 microns slip past your nose and settle deep inside your lungs.
           </p>
 
-          <div className="text-[11px] text-cyan-800 bg-cyan-50/80 p-2 rounded-xl border border-cyan-200/80">
-            🛡️ <strong>Protection rule:</strong> Cloth masks do not filter fine soot. A fitted <strong>N95 mask</strong> blocks over 95% of inhaled particles.
-          </div>
+          <p className="text-[11px] text-cyan-800 font-medium">
+            🛡️ <strong>Mask tip:</strong> A well-fitted <strong>N95 mask</strong> blocks over 95% of this dust.
+          </p>
         </div>
 
         {/* 3. Smog Trap & Inversion Ceiling */}
-        <div className="p-4 rounded-2xl bg-white border border-amber-200/90 shadow-2xs space-y-2.5">
+        <div className="pl-4 border-l-4 border-amber-500 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-amber-600 flex items-center gap-1.5">
               <Sun className="w-3.5 h-3.5" />
-              Atmospheric Lid
+              Trapped Air Height
             </span>
             <span
-              className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase border ${
+              className={`text-[10px] font-bold uppercase ${
                 data.inversionRisk === 'Extreme'
-                  ? 'bg-rose-50 text-rose-700 border-rose-200'
+                  ? 'text-rose-700'
                   : data.inversionRisk === 'High'
-                  ? 'bg-amber-50 text-amber-800 border-amber-200'
-                  : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                  ? 'text-amber-700'
+                  : 'text-emerald-700'
               }`}
             >
-              {data.inversionRisk === 'High' || data.inversionRisk === 'Extreme' ? 'Morning Trap' : 'Clearing Up'}
+              {data.inversionRisk === 'High' || data.inversionRisk === 'Extreme' ? 'Smog Trapped Low' : 'Clearing Up'}
             </span>
           </div>
 
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl sm:text-4xl font-black text-amber-600">
+            <span className="text-4xl sm:text-5xl font-black text-amber-600">
               {data.boundaryLayerHeightM}m
             </span>
-            <span className="text-xs text-slate-500 font-medium">smog ceiling height</span>
+            <span className="text-xs text-slate-500 font-medium">clean air ceiling</span>
           </div>
 
           <p className="text-xs text-slate-700 leading-snug">
-            Cold night air creates a thermal inversion "lid" over the city, trapping exhaust smoke near street level.
+            Cold air acts like a blanket over the city, trapping car smoke and dust close to street level.
           </p>
 
           <div className="text-[11px] text-amber-800 bg-amber-50/80 p-2 rounded-xl border border-amber-200/80">

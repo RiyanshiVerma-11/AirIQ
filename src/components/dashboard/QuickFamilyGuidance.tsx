@@ -41,7 +41,7 @@ export const QuickFamilyGuidance: React.FC<QuickFamilyGuidanceProps> = ({
       <div className="flex items-center justify-between text-xs">
         <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
           <ShieldAlert className="w-4 h-4 text-cyan-600" />
-          <span>Immediate Family Action Advisory</span>
+          <span>What Your Family Should Do Right Now</span>
         </h2>
         <button
           onClick={() => onNavigateTab('routine')}
@@ -52,17 +52,15 @@ export const QuickFamilyGuidance: React.FC<QuickFamilyGuidanceProps> = ({
         </button>
       </div>
 
-      {/* Seamless 4-Action Strip in Vibrant Light Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      {/* Open 4-Column Action Strip with Left Accent Bars (No Card Boxes) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-1">
         {/* Action 1: Outdoor Play */}
         <div
-          className={`p-4 rounded-2xl border transition-all ${
-            canKidsPlay
-              ? 'bg-emerald-50/70 border-emerald-200/90 text-emerald-950 shadow-2xs'
-              : 'bg-rose-50/70 border-rose-200/90 text-rose-950 shadow-2xs'
+          className={`pl-3.5 border-l-4 ${
+            canKidsPlay ? 'border-emerald-500' : 'border-rose-500'
           }`}
         >
-          <div className="flex items-center justify-between mb-1.5">
+          <div className="flex items-center justify-between mb-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
               {hasKids ? 'Outdoor Play' : 'Outdoor Exercise'}
             </span>
@@ -85,8 +83,8 @@ export const QuickFamilyGuidance: React.FC<QuickFamilyGuidanceProps> = ({
         </div>
 
         {/* Action 2: Window Ventilation */}
-        <div className="p-4 rounded-2xl border bg-amber-50/60 border-amber-200/80 shadow-2xs">
-          <div className="flex items-center justify-between mb-1.5">
+        <div className="pl-3.5 border-l-4 border-amber-500">
+          <div className="flex items-center justify-between mb-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
               Fresh Air Windows
             </span>
@@ -103,8 +101,8 @@ export const QuickFamilyGuidance: React.FC<QuickFamilyGuidanceProps> = ({
         </div>
 
         {/* Action 3: Mask Outside */}
-        <div className="p-4 rounded-2xl border bg-sky-50/60 border-sky-200/80 shadow-2xs">
-          <div className="flex items-center justify-between mb-1.5">
+        <div className="pl-3.5 border-l-4 border-sky-500">
+          <div className="flex items-center justify-between mb-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
               Stepping Outside
             </span>
@@ -115,32 +113,32 @@ export const QuickFamilyGuidance: React.FC<QuickFamilyGuidanceProps> = ({
           </div>
           <p className="text-[11px] text-slate-600 mt-1 leading-snug">
             {maskNeeded
-              ? 'Ordinary cloth masks leak fine soot. N95 filters >95% of toxic roadside particles.'
-              : 'Ambient soot is low. Normal breathing outside is fine.'}
+              ? 'Ordinary cloth masks leak tiny dust. An N95 blocks over 95% of traffic smoke.'
+              : 'Outside air is clean. Normal breathing outside is fine.'}
           </p>
         </div>
 
         {/* Action 4: Commute Advice */}
-        <div className="p-4 rounded-2xl border bg-indigo-50/60 border-indigo-200/80 shadow-2xs">
-          <div className="flex items-center justify-between mb-1.5">
+        <div className="pl-3.5 border-l-4 border-indigo-500">
+          <div className="flex items-center justify-between mb-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              Commute Protection
+              Daily Travel
             </span>
             <Car className="w-4 h-4 text-indigo-600" />
           </div>
           <div className="text-sm font-black text-indigo-900">
             {isCar
-              ? 'AC Recirculation'
+              ? 'Keep Car Air Inside'
               : isTwoWheeler
               ? 'Scarf + N95 Mask'
               : 'Metro is Cleanest'}
           </div>
           <p className="text-[11px] text-slate-600 mt-1 leading-snug">
             {isCar
-              ? 'Roll up windows and turn AC to cabin recirc to block direct exhaust fumes.'
+              ? 'Roll up windows and switch AC to Recirculate Air mode to block outside exhaust.'
               : isTwoWheeler
-              ? 'Two-wheelers inhale 3.4x more exhaust. Keep nose & mouth fully covered.'
-              : 'Subway trains filter passenger cabin air. Optimal transit mode.'}
+              ? 'Two-wheelers breathe 3.4x more traffic smoke. Keep nose & mouth fully covered.'
+              : 'Metro trains filter indoor air, making them the cleanest way to travel.'}
           </p>
         </div>
       </div>

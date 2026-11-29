@@ -176,7 +176,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       aria-label="Sidebar Navigation"
     >
       {/* Sidebar Header: Brand + Hide Toggle */}
-      <div className="h-16 px-4 border-b border-slate-100 flex items-center justify-between">
+      <div className="h-11 px-3 border-b border-slate-100 flex items-center justify-between">
         {!isCollapsed ? (
           <div className="flex items-center gap-2.5 overflow-hidden">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-cyan-500/20 shrink-0">

@@ -150,6 +150,7 @@ function AppContent() {
                   profile={profile}
                   onOpenSettings={() => setIsSettingsOpen(true)}
                   onNavigateTab={(tab) => setActiveTab(tab)}
+                  onSelectLocation={selectLocation}
                 />
               )}
 

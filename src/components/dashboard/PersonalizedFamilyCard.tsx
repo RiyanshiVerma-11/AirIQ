@@ -52,7 +52,7 @@ export const PersonalizedFamilyCard: React.FC<PersonalizedFamilyCardProps> = ({
   const commuteKm = onboarding.lifestyle.dailyCommuteKm || profile.dailyCommuteKm || 15
 
   return (
-    <div className="w-full rounded-2xl bg-white border border-slate-200/90 px-4 py-3.5 shadow-2xs">
+    <div className="w-full py-2.5 border-b border-slate-200/80">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
         {/* Left: User Title & Connection Badge */}
         <div className="flex items-center gap-2.5 shrink-0">
@@ -82,7 +82,7 @@ export const PersonalizedFamilyCard: React.FC<PersonalizedFamilyCardProps> = ({
                 {adultsCount}A{childrenCount > 0 ? ` • ${childrenCount} Kid${childrenCount > 1 ? 's' : ''}` : ''}{seniorsCount > 0 ? ` • ${seniorsCount}Sr` : ''}
               </div>
               <div className="text-[10px] text-slate-500 truncate">
-                {childBrackets.length > 0 ? childBrackets.join(', ') : 'Standard vitality'}
+                {childBrackets.length > 0 ? childBrackets.join(', ') : 'Normal breathing'}
               </div>
             </div>
           </div>
@@ -92,10 +92,10 @@ export const PersonalizedFamilyCard: React.FC<PersonalizedFamilyCardProps> = ({
             <ShieldAlert className="w-3.5 h-3.5 text-rose-600 shrink-0" />
             <div className="truncate">
               <div className="font-bold text-rose-700 truncate">
-                {healthBadges.length > 0 ? healthBadges[0] : 'Standard Baseline'}
+                {healthBadges.length > 0 ? healthBadges[0] : 'Normal Health'}
               </div>
               <div className="text-[10px] text-slate-500 truncate">
-                {healthBadges.length > 0 ? 'Alerts trigger at AQI 80' : 'Alerts at AQI 150'}
+                {healthBadges.length > 0 ? 'Alerts start at AQI 80' : 'Alerts start at AQI 150'}
               </div>
             </div>
           </div>
@@ -121,7 +121,7 @@ export const PersonalizedFamilyCard: React.FC<PersonalizedFamilyCardProps> = ({
                 {onboarding.location?.name || 'Selected City'}
               </div>
               <div className="text-[10px] text-slate-500 truncate">
-                {onboarding.location?.region || 'Microclimate active'}
+                {onboarding.location?.region || 'Live updates on'}
               </div>
             </div>
           </div>

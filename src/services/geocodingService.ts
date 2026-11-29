@@ -61,54 +61,62 @@ export async function detectUserGeolocation(): Promise<LocationData | null> {
     navigator.geolocation.getCurrentPosition(
       async (position) => {
         const { latitude, longitude } = position.coords
+        let cityName = 'My Live Location'
+        let regionName = `GPS (${latitude.toFixed(2)}°, ${longitude.toFixed(2)}°)`
+        let countryName = 'Live GPS'
+        let countryCode = ''
+
         try {
-          // Attempt reverse geocoding via Open-Meteo or fallback to coordinates
-          const url = `https://geocoding-api.open-meteo.com/v1/search?name=${latitude.toFixed(2)}&count=1&format=json`
-          const res = await fetch(url).catch(() => null)
-          let cityName = 'My Local Coordinates'
-          let countryName = 'Live GPS'
-          let countryCode = 'AQ'
+          // Real reverse geocoding via BigDataCloud (free, no key, browser CORS-friendly)
+          const controller = new AbortController()
+          const timeoutId = setTimeout(() => controller.abort(), 5000)
+          const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(
+            latitude
+          )}&longitude=${encodeURIComponent(longitude)}&localityLanguage=en`
+          const res = await fetch(url, { signal: controller.signal }).catch(() => null)
+          clearTimeout(timeoutId)
 
           if (res && res.ok) {
             const data = await res.json()
-            if (data.results && data.results[0]) {
-              cityName = data.results[0].name
-              countryName = data.results[0].country || countryName
-              countryCode = data.results[0].country_code || countryCode
-            }
+            cityName =
+              data.city ||
+              data.locality ||
+              data.principalSubdivision ||
+              cityName
+            regionName =
+              data.principalSubdivision ||
+              data.localityInfo?.administrative?.[1]?.name ||
+              regionName
+            countryName = data.countryName || countryName
+            countryCode = data.countryCode || countryCode
           }
-
-          resolve({
-            id: `gps-${latitude.toFixed(3)}-${longitude.toFixed(3)}`,
-            name: cityName,
-            region: `GPS (${latitude.toFixed(2)}°, ${longitude.toFixed(2)}°)`,
-            country: countryName,
-            flag: getCountryFlag(countryCode),
-            latitude,
-            longitude,
-            isCustom: true,
-            typicalWinterPhenomenon:
-              'Real-time geolocation coordinates. Atmospheric boundary layer height and local thermal inversion dynamically tracked.',
-          })
         } catch {
-          resolve({
-            id: `gps-${latitude.toFixed(3)}-${longitude.toFixed(3)}`,
-            name: 'Current Location',
-            region: `${latitude.toFixed(2)}°, ${longitude.toFixed(2)}°`,
-            country: 'Live GPS',
-            flag: '📍',
-            latitude,
-            longitude,
-            isCustom: true,
-            typicalWinterPhenomenon:
-              'Live GPS location. Real-time atmospheric sensors and inversion trapping calculated dynamically.',
-          })
+          // Keep coordinate-based fallback label if reverse geocoding times out
         }
+
+        resolve({
+          id: `gps-${latitude.toFixed(3)}-${longitude.toFixed(3)}`,
+          name: cityName,
+          region: regionName,
+          country: countryName,
+          flag: countryCode ? getCountryFlag(countryCode) : '📍',
+          latitude,
+          longitude,
+          isCustom: true,
+          typicalWinterPhenomenon:
+            'Real-time GPS coordinates. Atmospheric boundary layer height and local thermal inversion dynamically tracked.',
+        })
       },
       (error) => {
-        reject(error)
+        if (error.code === 1) {
+          reject(new Error('Location permission denied. Please allow location access in your browser.'))
+        } else if (error.code === 2) {
+          reject(new Error('GPS position unavailable. Please check device location settings.'))
+        } else {
+          reject(new Error('Location request timed out. Please try again.'))
+        }
       },
-      { timeout: 8000, enableHighAccuracy: false }
+      { timeout: 10000, enableHighAccuracy: true, maximumAge: 60000 }
     )
   })
 }

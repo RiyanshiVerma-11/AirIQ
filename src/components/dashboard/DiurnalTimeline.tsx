@@ -15,10 +15,10 @@ export const DiurnalTimeline: React.FC<DiurnalTimelineProps> = ({ hourlyForecast
         <div>
           <h2 className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-cyan-600" />
-            <span>24-Hour Clean Air Windows (Diurnal Thermal Cycles)</span>
+            <span>Hour-by-Hour Air Forecast</span>
           </h2>
           <p className="text-[11px] text-slate-500 mt-0.5">
-            Hourly smog forecast showing when to seal windows vs when sunlight lifts the pollution lid.
+            See when to keep windows closed vs when the afternoon sun clears the air.
           </p>
         </div>
 
@@ -90,7 +90,7 @@ export const DiurnalTimeline: React.FC<DiurnalTimelineProps> = ({ hourlyForecast
       </div>
 
       {/* Actionable Rule of Thumb Strip */}
-      <div className="flex items-start gap-2.5 text-xs text-slate-700 pt-1 bg-amber-50/80 border border-amber-200/80 p-3 rounded-xl">
+      <div className="flex items-start gap-2.5 text-xs text-slate-700 border-l-4 border-amber-400 pl-3 py-1">
         <Sun className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
         <p className="leading-relaxed text-slate-600">
           <strong className="text-slate-900">Winter Ventilation Golden Rule:</strong> Never air out your house early in the morning (before 11:30 AM). Opening windows for 20–30 minutes between 1:00 PM and 3:00 PM flushes stuffy indoor air while taking in the cleanest outdoor air of the day.

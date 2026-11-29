@@ -99,6 +99,8 @@ export const Navbar: React.FC<NavbarProps> = ({
         setShowSearchDropdown(false)
         setSearchQuery('')
       }
+    } catch (err: any) {
+      alert(err?.message || 'Could not detect your live location. Please allow browser location access.')
     } finally {
       setIsDetectingGps(false)
     }
@@ -107,35 +109,35 @@ export const Navbar: React.FC<NavbarProps> = ({
   const userInitials = (user?.name || 'G').slice(0, 2).toUpperCase()
 
   return (
-    <header className="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
-      <div className="w-full px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-3">
+    <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
+      <div className="w-full px-3 sm:px-5 lg:px-6">
+        <div className="flex items-center justify-between h-11 gap-2.5">
           {/* Left: Sidebar Toggle (when collapsed) & Mobile Brand */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             {/* Desktop Sidebar Toggle */}
             {onToggleSidebar && (
               <button
                 onClick={onToggleSidebar}
-                className="hidden md:flex p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
+                className="hidden md:flex p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
                 title={isSidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'}
                 aria-label={isSidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'}
               >
-                <PanelLeftOpen className="w-5 h-5 text-slate-600" />
+                <PanelLeftOpen className="w-4 h-4 text-slate-600" />
               </button>
             )}
 
             {/* Mobile Brand Logo */}
-            <div className="flex md:hidden items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-sm">
-                <Wind className="w-4 h-4" />
+            <div className="flex md:hidden items-center gap-1.5">
+              <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-sm">
+                <Wind className="w-3.5 h-3.5" />
               </div>
-              <span className="font-black text-slate-900 text-base tracking-tight">AirIQ</span>
+              <span className="font-black text-slate-900 text-sm tracking-tight">AirIQ</span>
             </div>
           </div>
 
           {/* Center: Dynamic Global Search & Location Selector */}
           <div className="relative flex-1 max-w-md hidden md:flex items-center gap-2" ref={dropdownRef}>
-            <div className="w-full flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100/80 border border-slate-200 text-sm focus-within:border-cyan-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-cyan-100 transition-all">
+            <div className="w-full flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-100/80 border border-slate-200 text-xs focus-within:border-cyan-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-cyan-100 transition-all">
               <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
               <input
                 type="text"
@@ -207,9 +209,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Current AQI Badge */}
             {airQualityData && (
               <div
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border ${badgeStyle.bg} ${badgeStyle.border} ${badgeStyle.text} text-xs font-bold shrink-0 shadow-2xs`}
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border ${badgeStyle.bg} ${badgeStyle.border} ${badgeStyle.text} text-[11px] font-bold shrink-0 shadow-2xs`}
               >
-                <span className="inline-block w-2 h-2 rounded-full" style={{ backgroundColor: badgeStyle.hex }} />
+                <span className="inline-block w-1.5 h-1.5 rounded-full" style={{ backgroundColor: badgeStyle.hex }} />
                 <span>AQI {airQualityData.aqi}</span>
                 <span className="text-slate-400 font-normal">|</span>
                 <span className="hidden lg:inline">{airQualityData.category}</span>
@@ -218,13 +220,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Mobile Location & AQI Trigger Pill */}
-          <div className="flex md:hidden items-center gap-2" ref={dropdownRef}>
+          <div className="flex md:hidden items-center gap-1.5" ref={dropdownRef}>
             <button
               onClick={() => setShowSearchDropdown(!showSearchDropdown)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-800 cursor-pointer active:scale-95 transition-all shadow-2xs"
+              className="flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 text-[11px] text-slate-800 cursor-pointer active:scale-95 transition-all shadow-2xs"
               aria-label="Change location"
             >
-              <MapPin className="w-3.5 h-3.5 text-cyan-600 shrink-0" />
+              <MapPin className="w-3 h-3 text-cyan-600 shrink-0" />
               <span className="font-semibold max-w-[90px] truncate">{currentLocation.name}</span>
               {airQualityData && (
                 <span
@@ -238,7 +240,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {/* Mobile Dropdown Search Drawer */}
             {showSearchDropdown && (
-              <div className="fixed top-16 inset-x-3 rounded-2xl border border-slate-200 bg-white/98 p-3.5 shadow-2xl z-50 text-xs space-y-2.5 max-h-[75vh] overflow-y-auto backdrop-blur-xl animate-in fade-in slide-in-from-top-2 duration-150">
+              <div className="fixed top-12 inset-x-3 rounded-2xl border border-slate-200 bg-white/98 p-3.5 shadow-2xl z-50 text-xs space-y-2.5 max-h-[75vh] overflow-y-auto backdrop-blur-xl animate-in fade-in slide-in-from-top-2 duration-150">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2">
                   <span className="font-bold text-slate-900 text-sm">Select Global Smog Location</span>
                   <button
@@ -310,21 +312,21 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Right Controls: Gemini AI Status & Settings */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               onClick={onOpenApiKeyModal}
-              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+              className={`flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${
                 hasApiKey
                   ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100/80 shadow-2xs'
                   : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200/70'
               }`}
               title="Configure Google Gemini API Key"
             >
-              <Key className="w-3.5 h-3.5 text-cyan-600" />
+              <Key className="w-3 h-3 text-cyan-600" />
               <span className="hidden sm:inline">
                 {hasApiKey ? 'Gemini Live' : 'AI Offline'}
               </span>
-              <span className="sm:hidden text-[11px]">
+              <span className="sm:hidden text-[10px]">
                 {hasApiKey ? 'Live' : 'AI'}
               </span>
               {hasApiKey && <CheckCircle2 className="w-3 h-3 text-emerald-600" />}
@@ -333,10 +335,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* User Profile & Settings Trigger */}
             <button
               onClick={onOpenSettingsModal}
-              className="flex items-center gap-2 p-1 sm:px-2.5 sm:py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-xs font-semibold text-slate-800 cursor-pointer active:scale-95 transition-all shadow-2xs"
+              className="flex items-center gap-1.5 p-0.5 sm:px-2 sm:py-1 rounded-lg bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-[11px] font-semibold text-slate-800 cursor-pointer active:scale-95 transition-all shadow-2xs"
               title="Manage Profile & Settings"
             >
-              <div className="w-6 h-6 rounded-lg bg-gradient-to-tr from-cyan-600 via-blue-600 to-indigo-600 flex items-center justify-center text-[10px] font-black text-white">
+              <div className="w-5 h-5 rounded-md bg-gradient-to-tr from-cyan-600 via-blue-600 to-indigo-600 flex items-center justify-center text-[9px] font-black text-white">
                 {userInitials}
               </div>
               <span className="hidden sm:inline max-w-[90px] truncate text-slate-700">
