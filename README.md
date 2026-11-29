@@ -1,6 +1,10 @@
 # AirIQ — Urban Smog & Clean Air Intelligence Platform
 ### [Challenge 6] Urban Air Quality Assistant
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-airiq--chqd.onrender.com-00C7B7?style=for-the-badge&logo=render&logoColor=white)](https://airiq-chqd.onrender.com/)
+[![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/RiyanshiVerma-11/AirIQ)
+
+> 🚀 **Live Production Deployment:** [https://airiq-chqd.onrender.com/](https://airiq-chqd.onrender.com/)  
 > **Engineered by a Senior Staff Software Engineer & Product Manager (Google Experience)**  
 > Built with React 19, TypeScript, Tailwind CSS, Vite, Open-Meteo Air Quality & Weather API, and Google Gemini 2.0 Flash GenAI.
 
